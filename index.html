@@ -1,1392 +1,1144 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f1419" />
+  <meta name="theme-color" content="#f0f4ff" id="theme-meta" />
   <meta name="mobile-web-app-capable" content="yes" />
   <title>Software Engineering Quiz – Cairo University</title>
   <style>
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       DESIGN TOKENS
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
     :root {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --border: #e2e8f0;
-      --text: #0f172a;
-      --muted: #64748b;
-      --accent: #3b82f6;
-      --accent-hover: #2563eb;
-      --correct: #22c55e;
-      --wrong: #ef4444;
-      --warn: #f59e0b;
-      --sticky-header: 0px;
-      --sticky-tabs: 0px;
-      --touch-min: 44px;
-      --safe-top: env(safe-area-inset-top, 0px);
-      --safe-bottom: env(safe-area-inset-bottom, 0px);
-      --safe-left: env(safe-area-inset-left, 0px);
-      --safe-right: env(safe-area-inset-right, 0px);
+      /* backgrounds */
+      --bg:           #f0f4ff;
+      --bg2:          #e8eef8;
+      --surface:      #ffffff;
+      --surface2:     #f7f9ff;
+      /* borders */
+      --border:       #d0d9ee;
+      --border2:      #b8c5de;
+      /* text */
+      --text:         #0d1630;
+      --text2:        #1a2a4a;
+      --muted:        #5a6a88;
+      /* brand */
+      --accent:       #2554e0;
+      --accent-h:     #1a3fb8;
+      --accent-light: #eaeffd;
+      /* status */
+      --correct:      #15803d;
+      --correct-l:    #f0fdf4;
+      --wrong:        #b91c1c;
+      --wrong-l:      #fef2f2;
+      --warn:         #b45309;
+      --warn-l:       #fffbeb;
+      /* gradients / shadows */
+      --header-bg:    linear-gradient(135deg,#1a3088 0%,#2554e0 60%,#4f75f5 100%);
+      --shadow-sm:    0 1px 3px rgba(37,84,224,.08),0 1px 2px rgba(0,0,0,.04);
+      --shadow-md:    0 4px 12px rgba(37,84,224,.1),0 2px 4px rgba(0,0,0,.05);
+      --shadow-lg:    0 8px 30px rgba(37,84,224,.15);
+      --radius:       12px;
+      /* layout */
+      --sticky-header:0px;
+      --sticky-tabs:  0px;
+      --touch:        44px;
+      --safe-top:     env(safe-area-inset-top,0px);
+      --safe-bot:     env(safe-area-inset-bottom,0px);
+      --safe-l:       env(safe-area-inset-left,0px);
+      --safe-r:       env(safe-area-inset-right,0px);
     }
-    * { box-sizing: border-box; }
-    html {
-      -webkit-text-size-adjust: 100%;
-      scroll-padding-top: calc(var(--sticky-header) + var(--sticky-tabs) + 12px);
-    }
-    body {
-      margin: 0;
-      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      overflow-x: hidden;
-      padding-bottom: var(--safe-bottom);
-    }
-    header {
-      background: linear-gradient(135deg, #1e3a5f 0%, #0f1419 100%);
-      border-bottom: 1px solid var(--border);
-      padding: 1rem 1.5rem;
-      padding-top: calc(1rem + var(--safe-top));
-      padding-left: calc(1.5rem + var(--safe-left));
-      padding-right: calc(1.5rem + var(--safe-right));
-      position: sticky;
-      top: 0;
-      z-index: 100;
-    }
-    header h1 { margin: 0 0 0.25rem; font-size: 1.35rem; font-weight: 600; line-height: 1.25; }
-    header p { margin: 0; color: var(--muted); font-size: 0.9rem; line-height: 1.4; }
-    .tabs-wrap {
-      position: sticky;
-      top: var(--sticky-header);
-      z-index: 99;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding-left: var(--safe-left);
-      padding-right: var(--safe-right);
-    }
-    .tabs {
-      display: flex;
-      flex-wrap: nowrap;
-      gap: 0.5rem;
-      padding: 0.75rem 1rem;
-      overflow-x: auto;
-      overflow-y: hidden;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: thin;
-    }
-    .tabs::-webkit-scrollbar { height: 4px; }
-    .tabs::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
-    .tab {
-      padding: 0.55rem 1rem;
-      min-height: var(--touch-min);
-      min-width: 3.25rem;
-      flex-shrink: 0;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: transparent;
-      color: var(--muted);
-      cursor: pointer;
-      font-size: 0.85rem;
-      transition: all 0.15s;
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .tab:hover { border-color: var(--accent); color: var(--text); }
-    .tab.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-    main {
-      max-width: 820px;
-      margin: 0 auto;
-      padding: 1.5rem;
-      padding-left: calc(1.5rem + var(--safe-left));
-      padding-right: calc(1.5rem + var(--safe-right));
-    }
-    .chapter-panel { display: none; }
-    .chapter-panel.active { display: block; }
-    .chapter-panel h2 {
-      font-size: 1.15rem;
-      margin: 0 0 1rem;
-      padding-bottom: 0.5rem;
-      border-bottom: 1px solid var(--border);
-    }
-    .chapter-nav {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      margin-bottom: 1.25rem;
-    }
-    .chapter-nav a {
-      padding: 0.55rem 0.9rem;
-      min-height: var(--touch-min);
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      color: var(--accent);
-      text-decoration: none;
-      font-size: 0.85rem;
-      font-weight: 500;
-    }
-    .chapter-nav a:hover {
-      background: rgba(59, 130, 246, 0.12);
-      border-color: var(--accent);
-    }
-    .quiz-section {
-      background: rgba(0, 0, 0, 0.2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      margin-bottom: 2rem;
-      overflow: hidden;
-    }
-    .quiz-section-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      padding: 1rem 1.25rem;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-    }
-    .quiz-section-header h3 {
-      margin: 0;
-      font-size: 1.05rem;
-      font-weight: 600;
-    }
-    .quiz-section-header .meta {
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-    .quiz-section-header .section-score {
-      font-size: 0.85rem;
-      color: var(--text);
-      padding: 0.35rem 0.75rem;
-      background: var(--bg);
-      border-radius: 6px;
-      border: 1px solid var(--border);
-    }
-    .quiz-section-header .section-score strong {
-      color: var(--accent);
-    }
-    .quiz-section.mcq-section .quiz-section-header {
-      border-left: 4px solid var(--accent);
+    [data-theme="dark"] {
+      --bg:           #0d1117;
+      --bg2:          #161b27;
+      --surface:      #1c2333;
+      --surface2:     #192030;
+      --border:       #2a364d;
+      --border2:      #354457;
+      --text:         #e2eaf5;
+      --text2:        #c8d5e8;
+      --muted:        #7a8dab;
+      --accent:       #5b8af8;
+      --accent-h:     #4472f0;
+      --accent-light: rgba(91,138,248,.13);
+      --correct:      #22c55e;
+      --correct-l:    rgba(34,197,94,.1);
+      --wrong:        #f87171;
+      --wrong-l:      rgba(248,113,113,.1);
+      --warn:         #fbbf24;
+      --warn-l:       rgba(251,191,36,.1);
+      --header-bg:    linear-gradient(135deg,#0d1117 0%,#1a2540 60%,#1e3260 100%);
+      --shadow-sm:    0 1px 3px rgba(0,0,0,.4);
+      --shadow-md:    0 4px 12px rgba(0,0,0,.4);
+      --shadow-lg:    0 8px 30px rgba(0,0,0,.5);
     }
 
-    .quiz-section.fill-section .quiz-section-header {
-      border-left: 4px solid #f59e0b;
-    }
-    .quiz-section.short-section .quiz-section-header {
-      border-left: 4px solid #14b8a6;
-    }
-    .fill-input,
-    .short-textarea {
-      width: 100%;
-      padding: 0.75rem 0.85rem;
-      font-size: 1rem;
-      font-family: inherit;
-      color: var(--text);
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      margin-top: 0.35rem;
-      min-height: var(--touch-min);
-    }
-    .short-textarea {
-      min-height: 5rem;
-      resize: vertical;
-      line-height: 1.45;
-    }
-    .fill-input:focus,
-    .short-textarea:focus {
-      outline: none;
-      border-color: var(--accent);
-      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
-    }
-    .model-answer {
-      margin-top: 0.75rem;
-      padding: 0.85rem 1rem;
-      border-radius: 8px;
-      border: 1px solid #14b8a6;
-      background: rgba(20, 184, 166, 0.1);
-      animation: flip-in 0.4s ease-out;
-    }
-    .model-answer .memory-label {
-      display: block;
-      font-size: 0.7rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #5eead4;
-      font-weight: 700;
-      margin-bottom: 0.35rem;
-    }
-    .model-answer .memory-answer {
-      font-size: 0.95rem;
-      line-height: 1.5;
-      color: #ccfbf1;
-    }
-    .quiz-section-body {
-      padding: 1rem 1.15rem 1.25rem;
-    }
-    .section-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      padding: 0 1.15rem 1rem;
-      border-top: 1px solid var(--border);
-      margin-top: -0.5rem;
-      padding-top: 1rem;
-    }
-    .btn-section {
-      padding: 0.6rem 1rem;
-      min-height: var(--touch-min);
-      font-size: 0.85rem;
-      background: transparent;
-      color: var(--muted);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      cursor: pointer;
-      flex: 1 1 auto;
-    }
-    .btn-section:hover {
-      color: var(--text);
-      border-color: var(--muted);
-    }
-    .question {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 1rem 1.15rem;
-      margin-bottom: 0.85rem;
-    }
-    .question.answered-correct { border-color: var(--correct); }
-    .question.answered-wrong { border-color: var(--wrong); }
-    .question.unanswered { border-color: var(--warn); }
-    .q-num {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-bottom: 0.35rem;
-    }
-    .q-text {
-      font-weight: 500;
-      margin-bottom: 0.75rem;
-      word-wrap: break-word;
-      overflow-wrap: anywhere;
-    }
-    .options label {
-      display: flex;
-      align-items: flex-start;
-      gap: 0.65rem;
-      padding: 0.65rem 0.7rem;
-      min-height: var(--touch-min);
-      border-radius: 8px;
-      cursor: pointer;
-      margin-bottom: 0.35rem;
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: rgba(59, 130, 246, 0.15);
-    }
-    .options label:hover { background: rgba(59, 130, 246, 0.08); }
-    .options label:active { background: rgba(59, 130, 246, 0.14); }
-    .options input {
-      margin-top: 0.15rem;
-      flex-shrink: 0;
-      width: 1.15rem;
-      height: 1.15rem;
-      cursor: pointer;
-    }
-    .options label span { flex: 1; min-width: 0; }
-    .options label.correct-opt {
-      background: rgba(34, 197, 94, 0.15);
-      border: 1px solid var(--correct);
-    }
-    .options label.wrong-opt {
-      background: rgba(239, 68, 68, 0.12);
-      border: 1px solid var(--wrong);
-    }
-    .feedback {
-      margin-top: 0.75rem;
-      padding: 0.65rem 0.85rem;
-      border-radius: 6px;
-      font-size: 0.9rem;
-      display: none;
-    }
-    .feedback.show { display: block; }
-    .feedback.ok { background: rgba(34, 197, 94, 0.12); color: #86efac; }
-    .feedback.bad { background: rgba(239, 68, 68, 0.12); color: #fca5a5; }
-    .q-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      margin-top: 0.85rem;
-      align-items: center;
-    }
-    .btn-submit {
-      padding: 0.6rem 1.15rem;
-      min-height: var(--touch-min);
-      font-size: 0.9rem;
-      background: var(--accent);
-      color: #fff;
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .btn-submit:hover { background: var(--accent-hover); }
-    .btn-submit:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-    .question.graded .btn-submit { background: var(--border); color: var(--muted); }
-    .question.graded.answered-correct .btn-submit { border: 1px solid var(--correct); color: var(--correct); background: transparent; }
-    .question.graded.answered-wrong .btn-submit { border: 1px solid var(--wrong); color: #fca5a5; background: transparent; }
-    .score-box.sticky-score { display: block; }
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      margin: 1.5rem 0 2rem;
-      align-items: center;
-    }
-    button {
-      padding: 0.65rem 1.25rem;
-      min-height: var(--touch-min);
-      border: none;
-      border-radius: 8px;
-      font-size: 0.95rem;
-      cursor: pointer;
-      font-weight: 500;
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-primary:hover { background: var(--accent-hover); }
-    .btn-secondary {
-      background: transparent;
-      color: var(--muted);
-      border: 1px solid var(--border);
-    }
-    .btn-secondary:hover { color: var(--text); border-color: var(--muted); }
-    .score-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 1rem 1.25rem;
-      margin-bottom: 1.5rem;
-      display: none;
-    }
-    .score-box.show { display: block; }
-    .score-box h3 { margin: 0 0 0.5rem; font-size: 1.1rem; }
-    .score-pct { font-size: 2rem; font-weight: 700; color: var(--accent); }
-    .progress-bar {
-      height: 8px;
-      background: var(--border);
-      border-radius: 4px;
-      overflow: hidden;
-      margin-top: 0.75rem;
-    }
-    .progress-fill {
-      height: 100%;
-      background: var(--correct);
-      transition: width 0.3s;
-    }
-    footer {
-      text-align: center;
-      padding: 2rem;
-      color: var(--muted);
-      font-size: 0.8rem;
-    }
+    /* ━━━━━ RESET ━━━━━ */
+    *{box-sizing:border-box;margin:0;padding:0;}
+    html{-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--sticky-header) + var(--sticky-tabs) + 18px);}
+    body{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden;padding-bottom:calc(3rem + var(--safe-bot));transition:background .25s,color .25s;}
 
-    /* —— Memorization animations —— */
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      15% { transform: translateX(-8px); }
-      30% { transform: translateX(8px); }
-      45% { transform: translateX(-6px); }
-      60% { transform: translateX(6px); }
-      75% { transform: translateX(-3px); }
-    }
-    @keyframes success-pop {
-      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5); }
-      40% { transform: scale(1.02); box-shadow: 0 0 0 12px rgba(34, 197, 94, 0); }
-      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
-    }
-    @keyframes pulse-correct {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.6); transform: scale(1); }
-      50% { box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); transform: scale(1.02); }
-    }
-    @keyframes flash-remember {
-      0%, 100% { background: rgba(34, 197, 94, 0.15); }
-      25% { background: rgba(34, 197, 94, 0.45); }
-      50% { background: rgba(34, 197, 94, 0.2); }
-      75% { background: rgba(34, 197, 94, 0.5); }
-    }
-    @keyframes flip-in {
-      from { opacity: 0; transform: perspective(400px) rotateX(-12deg) translateY(-8px); }
-      to { opacity: 1; transform: perspective(400px) rotateX(0) translateY(0); }
-    }
-    @keyframes slide-up {
-      from { opacity: 0; transform: translateY(16px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes spotlight {
-      0%, 100% { outline-color: rgba(139, 92, 246, 0); }
-      50% { outline-color: rgba(139, 92, 246, 0.8); }
-    }
-    @keyframes score-bump {
-      0% { transform: scale(1); }
-      50% { transform: scale(1.08); }
-      100% { transform: scale(1); }
-    }
+    /* ━━━━━ HEADER ━━━━━ */
+    header{background:var(--header-bg);border-bottom:1px solid rgba(255,255,255,.1);padding:1rem 1.5rem;padding-top:calc(1rem + var(--safe-top));padding-left:calc(1.5rem + var(--safe-l));padding-right:calc(1.5rem + var(--safe-r));position:sticky;top:0;z-index:200;color:#fff;box-shadow:var(--shadow-md);}
+    .hdr-top{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;}
+    header h1{font-size:1.28rem;font-weight:800;letter-spacing:-.025em;line-height:1.2;color:#fff;}
+    header .hdr-sub{margin-top:.2rem;font-size:.8rem;color:rgba(255,255,255,.7);}
+    #theme-btn{background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.3);color:#fff;border-radius:10px;padding:.42rem .75rem;cursor:pointer;font-size:.85rem;font-weight:600;min-height:var(--touch);transition:background .15s;flex-shrink:0;display:flex;align-items:center;gap:.35rem;}
+    #theme-btn:hover{background:rgba(255,255,255,.28);}
 
-    .question.anim-shake { animation: shake 0.55s ease-in-out; }
-    .question.anim-success { animation: success-pop 0.65s ease-out; }
-    .question.reveal-in { animation: slide-up 0.45s ease-out both; }
-    .question.review-spotlight {
-      outline: 3px solid rgba(245, 158, 11, 0.9);
-      outline-offset: 2px;
-      animation: spotlight 1.2s ease-in-out 3;
-    }
-    .options label.correct-opt.memorize-pulse {
-      animation: flash-remember 0.7s ease-in-out 3;
-      border-color: var(--correct) !important;
-    }
-    .feedback.show { animation: flip-in 0.4s ease-out; }
-    .memory-reveal {
-      margin-top: 0.75rem;
-      padding: 0.85rem 1rem;
-      border-radius: 8px;
-      border: 2px dashed var(--correct);
-      background: linear-gradient(135deg, rgba(34, 197, 94, 0.12), rgba(34, 197, 94, 0.04));
-      animation: flip-in 0.5s ease-out, pulse-correct 1.5s ease-in-out 0.5s 2;
-    }
-    .memory-reveal .memory-label {
-      display: block;
-      font-size: 0.7rem;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--correct);
-      font-weight: 700;
-      margin-bottom: 0.35rem;
-    }
-    .memory-reveal .memory-answer {
-      font-size: 1.05rem;
-      font-weight: 600;
-      color: #bbf7d0;
-      line-height: 1.4;
-    }
-    .score-pct.bump { animation: score-bump 0.4s ease-out; }
+    .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .9rem;margin-top:.8rem;padding-top:.75rem;border-top:1px solid rgba(255,255,255,.12);}
+    .toolbar label{display:flex;align-items:center;gap:.38rem;font-size:.79rem;color:rgba(255,255,255,.8);cursor:pointer;user-select:none;}
+    .toolbar label:has(input:checked){color:#fff;font-weight:600;}
+    .toolbar input[type=checkbox]{accent-color:#93c5fd;width:.95rem;height:.95rem;}
+    .t-btn{padding:.4rem .85rem;min-height:var(--touch);font-size:.78rem;background:rgba(255,255,255,.15);color:#fff;border:1.5px solid rgba(255,255,255,.28);border-radius:9px;cursor:pointer;font-weight:600;transition:background .15s;font-family:inherit;}
+    .t-btn:hover{background:rgba(255,255,255,.28);}
+    .streak{font-size:.76rem;padding:.28rem .6rem;background:rgba(251,191,36,.18);border:1px solid rgba(251,191,36,.45);border-radius:20px;color:#fde68a;font-weight:700;}
+    .streak.hot{animation:badge-pulse 1s ease-in-out infinite;}
+    @keyframes badge-pulse{0%,100%{box-shadow:0 0 0 0 rgba(251,191,36,.4);}50%{box-shadow:0 0 0 5px rgba(251,191,36,0);}}
 
-    .mem-toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.75rem 1.25rem;
-      margin-top: 0.85rem;
-      padding-top: 0.85rem;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    .mem-toolbar label {
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-      font-size: 0.85rem;
-      color: var(--muted);
-      cursor: pointer;
-    }
-    .mem-toolbar label:has(input:checked) { color: var(--text); }
-    .mem-toolbar input { accent-color: var(--accent); }
-    .btn-mem {
-      padding: 0.55rem 0.9rem;
-      min-height: var(--touch-min);
-      font-size: 0.8rem;
-      background: rgba(139, 92, 246, 0.2);
-      color: #c4b5fd;
-      border: 1px solid #8b5cf6;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-    .btn-mem:hover { background: rgba(139, 92, 246, 0.35); }
-    .streak-badge {
-      font-size: 0.8rem;
-      padding: 0.35rem 0.65rem;
-      background: rgba(245, 158, 11, 0.15);
-      border: 1px solid var(--warn);
-      border-radius: 20px;
-      color: #fcd34d;
-    }
-    .streak-badge.hot { animation: pulse-correct 1s ease-in-out infinite; }
+    /* ━━━━━ TABS ━━━━━ */
+    .tabs-wrap{position:sticky;top:var(--sticky-header);z-index:190;background:var(--surface);border-bottom:1.5px solid var(--border);box-shadow:var(--shadow-sm);padding-left:var(--safe-l);padding-right:var(--safe-r);transition:background .25s;}
+    .tabs{display:flex;gap:.4rem;padding:.6rem 1rem;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+    .tabs::-webkit-scrollbar{display:none;}
+    .tab{padding:.46rem 1rem;min-height:var(--touch);flex-shrink:0;border:1.5px solid var(--border);border-radius:9px;background:var(--bg2);color:var(--muted);cursor:pointer;font-size:.81rem;font-weight:600;transition:all .15s;font-family:inherit;}
+    .tab:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-light);}
+    .tab.active{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(37,84,224,.3);}
+    .tab[data-view=stats].active{background:#7c3aed;border-color:#7c3aed;box-shadow:0 2px 8px rgba(124,58,237,.3);}
+    .tab[data-view=perf].active{background:#0891b2;border-color:#0891b2;box-shadow:0 2px 8px rgba(8,145,178,.3);}
 
-    .confetti-piece {
-      position: fixed;
-      width: 8px;
-      height: 8px;
-      border-radius: 2px;
-      pointer-events: none;
-      z-index: 9999;
-      animation: confetti-fall 1.1s ease-out forwards;
-    }
-    @keyframes confetti-fall {
-      to {
-        transform: translateY(100vh) rotate(720deg);
-        opacity: 0;
-      }
-    }
+    /* ━━━━━ MAIN / PANELS ━━━━━ */
+    main{max-width:880px;margin:0 auto;padding:1.5rem;padding-left:calc(1.5rem + var(--safe-l));padding-right:calc(1.5rem + var(--safe-r));}
+    .chapter-panel{display:none;}
+    .chapter-panel.active{display:block;}
+    .page-title{font-size:1.08rem;font-weight:800;margin-bottom:1rem;padding-bottom:.6rem;border-bottom:2px solid var(--border);color:var(--text2);}
 
-    @media (prefers-reduced-motion: reduce) {
-      .question.anim-shake,
-      .question.anim-success,
-      .question.reveal-in,
-      .question.review-spotlight,
-      .options label.correct-opt.memorize-pulse,
-      .feedback.show,
-      .memory-reveal,
-      .score-pct.bump { animation: none !important; }
-      .confetti-piece { display: none; }
-    }
+    /* nav */
+    .ch-nav{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1.2rem;}
+    .ch-nav a{padding:.44rem .85rem;min-height:var(--touch);border-radius:9px;border:1.5px solid var(--border);color:var(--accent);text-decoration:none;font-size:.8rem;font-weight:700;background:var(--accent-light);display:inline-flex;align-items:center;transition:all .15s;}
+    .ch-nav a:hover{background:var(--accent);color:#fff;border-color:var(--accent);}
 
-  /* —— Tablet —— */
-    @media (max-width: 768px) {
-      header { padding: 0.85rem 1rem; padding-top: calc(0.85rem + var(--safe-top)); }
-      header h1 { font-size: 1.15rem; }
-      header p { font-size: 0.82rem; }
-      main { padding: 1rem; }
-      .quiz-section-header { flex-direction: column; align-items: flex-start; }
-      .quiz-section-header .section-score { width: 100%; text-align: center; }
-      .score-pct { font-size: 1.65rem; }
-      .chapter-nav a { flex: 1 1 calc(50% - 0.25rem); text-align: center; min-height: var(--touch-min); display: flex; align-items: center; justify-content: center; }
-      .actions .btn-primary,
-      .actions .btn-secondary { flex: 1 1 100%; width: 100%; }
-      .section-actions { flex-direction: column; }
-      .section-actions .btn-section { width: 100%; text-align: center; }
-    }
+    /* score box */
+    .score-box{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:1.1rem 1.3rem;margin-bottom:1.5rem;box-shadow:var(--shadow-sm);}
+    .score-box h3{font-size:.88rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:.5rem;}
+    .score-pct{font-size:2.5rem;font-weight:900;color:var(--accent);letter-spacing:-.04em;}
+    .score-meta{margin:.35rem 0 0;font-size:.81rem;color:var(--muted);}
+    .progress-bar{height:7px;background:var(--border);border-radius:4px;overflow:hidden;margin-top:.7rem;}
+    .progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--correct));border-radius:4px;transition:width .45s cubic-bezier(.4,0,.2,1);}
 
-    /* —— Phone —— */
-    @media (max-width: 480px) {
-      :root { --touch-min: 48px; }
-      header { padding: 0.75rem 0.85rem; padding-top: calc(0.75rem + var(--safe-top)); }
-      header h1 { font-size: 1.05rem; }
-      header p { display: none; }
-      .mem-toolbar {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 0.5rem 0.65rem;
-        margin-top: 0.65rem;
-        padding-top: 0.65rem;
-      }
-      .mem-toolbar label { font-size: 0.78rem; min-height: 2.25rem; align-items: center; }
-      .mem-toolbar .btn-mem { grid-column: 1 / -1; width: 100%; }
-      .mem-toolbar .streak-badge { grid-column: 1 / -1; justify-self: center; }
-      .tabs { padding: 0.6rem 0.75rem; gap: 0.4rem; }
-      .tab { padding: 0.5rem 0.85rem; font-size: 0.8rem; min-width: 2.75rem; }
-      main { padding: 0.75rem; }
-      .chapter-panel h2 { font-size: 1rem; }
-      .quiz-section { border-radius: 10px; margin-bottom: 1.25rem; }
-      .quiz-section-header { padding: 0.85rem 1rem; }
-      .quiz-section-header h3 { font-size: 0.95rem; }
-      .quiz-section-header .meta { font-size: 0.78rem; }
-      .quiz-section-body { padding: 0.75rem 0.85rem 1rem; }
-      .question { padding: 0.85rem; margin-bottom: 0.65rem; border-radius: 8px; }
-      .q-text { font-size: 0.95rem; }
-      .options label { padding: 0.75rem 0.65rem; font-size: 0.92rem; }
-      .options input { width: 1.25rem; height: 1.25rem; }
-      .btn-submit { width: 100%; justify-content: center; }
-      .q-actions { flex-direction: column; }
-      .q-actions .btn-submit { width: 100%; }
-      .feedback { font-size: 0.85rem; }
-      .memory-reveal .memory-answer { font-size: 0.95rem; }
-      .score-box { padding: 0.85rem 1rem; }
-      .score-box h3 { font-size: 1rem; }
-      .chapter-nav { flex-direction: column; }
-      .chapter-nav a { flex: 1 1 auto; width: 100%; }
-      footer { padding: 1.25rem 1rem; font-size: 0.75rem; }
-      .question.anim-shake { animation-duration: 0.4s; }
-    }
+    /* quiz sections */
+    .quiz-section{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);margin-bottom:1.75rem;overflow:hidden;box-shadow:var(--shadow-sm);}
+    .qs-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem;padding:.9rem 1.2rem;background:var(--bg2);border-bottom:1.5px solid var(--border);}
+    .quiz-section.mcq-section .qs-header{border-left:4px solid var(--accent);}
+    .quiz-section.fill-section .qs-header{border-left:4px solid var(--warn);}
+    .quiz-section.short-section .qs-header{border-left:4px solid #0891b2;}
+    .qs-header h3{font-size:.97rem;font-weight:700;color:var(--text2);}
+    .qs-meta{font-size:.77rem;color:var(--muted);margin-top:.1rem;}
+    .sec-score{font-size:.78rem;color:var(--text);padding:.28rem .65rem;background:var(--surface);border-radius:6px;border:1px solid var(--border);}
+    .sec-score strong{color:var(--accent);}
+    .qs-body{padding:1rem 1.1rem 1.2rem;}
+    .sec-actions{display:flex;flex-wrap:wrap;gap:.4rem;padding:.8rem 1.1rem;border-top:1px solid var(--border);}
+    .btn-sec{padding:.5rem .88rem;min-height:var(--touch);font-size:.78rem;background:var(--bg2);color:var(--muted);border:1.5px solid var(--border);border-radius:9px;cursor:pointer;flex:1 1 auto;font-weight:600;transition:all .15s;font-family:inherit;}
+    .btn-sec:hover{color:var(--text);border-color:var(--border2);background:var(--surface2);}
 
-    @media (max-width: 360px) {
-      .mem-toolbar { grid-template-columns: 1fr; }
-      .mem-toolbar label { grid-column: 1; }
+    /* question cards */
+    .question{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:1rem 1.1rem;margin-bottom:.7rem;transition:border-color .2s,box-shadow .2s,background .2s;}
+    .question:hover:not(.graded){box-shadow:var(--shadow-md);}
+    .question.answered-correct{border-color:var(--correct);background:var(--correct-l);}
+    .question.answered-wrong{border-color:var(--wrong);background:var(--wrong-l);}
+    .question.unanswered{border-color:var(--warn);background:var(--warn-l);}
+    .q-num{font-size:.72rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:.32rem;}
+    .q-text{font-weight:700;font-size:.96rem;margin-bottom:.8rem;color:var(--text);line-height:1.52;}
+    .options label{display:flex;align-items:flex-start;gap:.62rem;padding:.58rem .72rem;border-radius:9px;cursor:pointer;margin-bottom:.28rem;border:1.5px solid transparent;transition:all .15s;}
+    .options label:hover{background:var(--accent-light);border-color:rgba(37,84,224,.2);}
+    .options input[type=radio]{margin-top:.22rem;flex-shrink:0;width:1.05rem;height:1.05rem;accent-color:var(--accent);}
+    .options label span{flex:1;font-size:.91rem;line-height:1.48;}
+    .options label.correct-opt{background:var(--correct-l);border-color:var(--correct);}
+    .options label.wrong-opt{background:var(--wrong-l);border-color:var(--wrong);}
+    .feedback{margin-top:.65rem;padding:.58rem .82rem;border-radius:9px;font-size:.86rem;font-weight:600;display:none;border:1px solid transparent;}
+    .feedback.show{display:block;}
+    .feedback.ok{background:var(--correct-l);color:var(--correct);border-color:rgba(21,128,61,.22);}
+    .feedback.bad{background:var(--wrong-l);color:var(--wrong);border-color:rgba(185,28,28,.18);}
+    .q-actions{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.75rem;}
+    button{border:none;border-radius:9px;cursor:pointer;font-family:inherit;font-weight:700;touch-action:manipulation;}
+    .btn-submit{padding:.52rem 1.1rem;min-height:var(--touch);font-size:.86rem;background:var(--accent);color:#fff;transition:background .15s;}
+    .btn-submit:hover{background:var(--accent-h);}
+    .question.graded .btn-submit{background:var(--border);color:var(--muted);}
+    .question.graded.answered-correct .btn-submit{background:var(--correct-l);border:1.5px solid var(--correct);color:var(--correct);}
+    .question.graded.answered-wrong .btn-submit{background:var(--wrong-l);border:1.5px solid var(--wrong);color:var(--wrong);}
+
+    /* inputs */
+    .fill-input,.short-ta{width:100%;padding:.68rem .82rem;font-size:.94rem;font-family:inherit;color:var(--text);background:var(--bg2);border:1.5px solid var(--border);border-radius:9px;margin-top:.32rem;min-height:var(--touch);transition:border-color .15s,box-shadow .15s;}
+    .short-ta{min-height:5rem;resize:vertical;line-height:1.5;}
+    .fill-input:focus,.short-ta:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,84,224,.14);}
+
+    /* model answer */
+    .model-ans{margin-top:.72rem;padding:.82rem 1rem;border-radius:9px;border:1.5px solid #0891b2;background:rgba(8,145,178,.07);}
+    [data-theme=dark] .model-ans{background:rgba(8,145,178,.13);}
+    .model-ans .ma-lbl{display:block;font-size:.66rem;text-transform:uppercase;letter-spacing:.1em;color:#0e7490;font-weight:800;margin-bottom:.32rem;}
+    .model-ans .ma-text{font-size:.92rem;line-height:1.55;color:#0c4a6e;}
+    [data-theme=dark] .model-ans .ma-text{color:#67e8f9;}
+
+    /* memory reveal */
+    .mem-reveal{margin-top:.72rem;padding:.82rem 1rem;border-radius:9px;border:1.5px dashed var(--correct);background:var(--correct-l);animation:flip-in .5s ease-out;}
+    .mem-reveal .mr-lbl{display:block;font-size:.66rem;text-transform:uppercase;letter-spacing:.1em;color:var(--correct);font-weight:800;margin-bottom:.32rem;}
+    .mem-reveal .mr-text{font-size:.98rem;font-weight:700;color:var(--correct);line-height:1.42;}
+
+    /* actions row */
+    .actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:1.4rem 0 2rem;}
+    .btn-primary{padding:.62rem 1.2rem;min-height:var(--touch);background:var(--accent);color:#fff;font-size:.9rem;transition:background .15s;}
+    .btn-primary:hover{background:var(--accent-h);}
+    .btn-secondary{padding:.62rem 1.2rem;min-height:var(--touch);background:var(--bg2);color:var(--muted);border:1.5px solid var(--border);font-size:.9rem;transition:all .15s;}
+    .btn-secondary:hover{color:var(--text);border-color:var(--border2);}
+
+    /* ━━━━━ STATS PAGE ━━━━━ */
+    #stats-panel,#perf-panel{display:none;}
+    #stats-panel.active,#perf-panel.active{display:block;animation:slide-up .35s ease-out both;}
+
+    .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.85rem;margin-bottom:1.75rem;}
+    .stat-card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:1rem 1.1rem;text-align:center;box-shadow:var(--shadow-sm);transition:box-shadow .15s;}
+    .stat-card:hover{box-shadow:var(--shadow-md);}
+    .stat-val{font-size:2.1rem;font-weight:900;letter-spacing:-.04em;color:var(--accent);}
+    .stat-val.g{color:var(--correct);}
+    .stat-val.r{color:var(--wrong);}
+    .stat-val.o{color:var(--warn);}
+    .stat-val.p{color:#7c3aed;}
+    .stat-lbl{font-size:.71rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-top:.18rem;}
+
+    .section-box{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:1.1rem 1.3rem;margin-bottom:1.5rem;box-shadow:var(--shadow-sm);}
+    .section-box h3{font-size:.92rem;font-weight:800;color:var(--text2);margin-bottom:.9rem;display:flex;align-items:center;gap:.4rem;}
+
+    /* donut */
+    .donut-wrap{display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;}
+    .donut{flex-shrink:0;}
+    .donut-legend{display:flex;flex-direction:column;gap:.45rem;}
+    .legend-row{display:flex;align-items:center;gap:.5rem;font-size:.82rem;color:var(--text2);font-weight:600;}
+    .legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+
+    /* mistake cards */
+    .mistake-card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:.88rem 1.05rem;margin-bottom:.6rem;box-shadow:var(--shadow-sm);transition:box-shadow .15s,border-color .15s;}
+    .mistake-card:hover{box-shadow:var(--shadow-md);border-color:var(--wrong);}
+    .mc-header{display:flex;align-items:center;gap:.5rem;margin-bottom:.45rem;}
+    .mc-num{font-size:.7rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;}
+    .mc-badge{font-size:.7rem;font-weight:800;padding:.22rem .52rem;border-radius:20px;background:var(--wrong-l);color:var(--wrong);border:1px solid rgba(185,28,28,.2);margin-left:auto;}
+    .mc-badge.repeat{background:rgba(124,58,237,.1);color:#7c3aed;border-color:rgba(124,58,237,.2);}
+    .mc-q{font-size:.88rem;font-weight:600;color:var(--text);line-height:1.45;margin-bottom:.45rem;}
+    .mc-ans{font-size:.8rem;padding:.38rem .68rem;border-radius:7px;background:var(--correct-l);color:var(--correct);font-weight:700;border:1px solid rgba(21,128,61,.2);}
+    .mc-jump{padding:.3rem .65rem;font-size:.74rem;background:var(--accent-light);color:var(--accent);border:1px solid rgba(37,84,224,.2);border-radius:7px;cursor:pointer;font-weight:700;font-family:inherit;transition:all .15s;margin-left:auto;}
+    .mc-jump:hover{background:var(--accent);color:#fff;}
+
+    /* ━━━━━ PERFORMANCE PAGE ━━━━━ */
+    .perf-section{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:1.1rem 1.3rem;margin-bottom:1.5rem;box-shadow:var(--shadow-sm);}
+    .perf-section h3{font-size:.92rem;font-weight:800;color:var(--text2);margin-bottom:.9rem;}
+
+    /* heatmap */
+    .heatmap{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-bottom:.75rem;}
+    @media(max-width:480px){.heatmap{grid-template-columns:repeat(8,1fr);}}
+    .hm-cell{aspect-ratio:1;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:.58rem;font-weight:800;cursor:pointer;transition:transform .15s,box-shadow .15s;position:relative;}
+    .hm-cell:hover{transform:scale(1.18);box-shadow:var(--shadow-md);z-index:2;}
+    .hm-cell.unattempted{background:var(--border);color:var(--muted);}
+    .hm-cell.h-correct{background:var(--correct);color:#fff;}
+    .hm-cell.h-partial{background:var(--warn);color:#fff;}
+    .hm-cell.h-wrong{background:var(--wrong);color:#fff;}
+    .hm-tip{position:absolute;bottom:calc(100% + 5px);left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);font-size:.68rem;padding:.3rem .55rem;border-radius:6px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s;z-index:10;}
+    .hm-cell:hover .hm-tip{opacity:1;}
+
+    /* bar chart */
+    .bar-chart{display:flex;flex-direction:column;gap:.55rem;}
+    .bar-row{display:grid;grid-template-columns:3.5rem 1fr 3rem;align-items:center;gap:.65rem;}
+    .bar-label{font-size:.74rem;font-weight:700;color:var(--muted);text-align:right;}
+    .bar-track{height:18px;background:var(--border);border-radius:20px;overflow:hidden;}
+    .bar-fill{height:100%;border-radius:20px;transition:width .5s cubic-bezier(.4,0,.2,1);}
+    .bar-fill.correct{background:linear-gradient(90deg,var(--accent),var(--correct));}
+    .bar-fill.wrong{background:var(--wrong);}
+    .bar-pct{font-size:.74rem;font-weight:800;color:var(--text2);}
+
+    /* timeline table */
+    .tl-table{width:100%;border-collapse:collapse;font-size:.83rem;}
+    .tl-table th{text-align:left;padding:.42rem .65rem;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:800;border-bottom:1.5px solid var(--border);}
+    .tl-table td{padding:.42rem .65rem;border-bottom:1px solid var(--border);}
+    .tl-table tr:last-child td{border-bottom:none;}
+    .tag{display:inline-block;padding:.2rem .52rem;border-radius:20px;font-size:.73rem;font-weight:700;}
+    .tag.correct{background:var(--correct-l);color:var(--correct);}
+    .tag.wrong{background:var(--wrong-l);color:var(--wrong);}
+
+    /* empty state */
+    .empty{text-align:center;padding:2rem 1rem;color:var(--muted);}
+    .empty-icon{font-size:2.5rem;margin-bottom:.6rem;}
+    .empty p{font-size:.9rem;font-weight:600;}
+
+    /* ━━━━━ REVIEW MODAL ━━━━━ */
+    #review-modal{display:none;position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.5);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:1rem;}
+    #review-modal.open{display:flex;}
+    .modal-box{background:var(--surface);border:1.5px solid var(--border);border-radius:16px;padding:1.4rem;width:100%;max-width:580px;max-height:82vh;overflow-y:auto;box-shadow:var(--shadow-lg);animation:slide-up .28s ease-out both;}
+    .modal-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;}
+    .modal-hdr h3{font-size:1.02rem;font-weight:800;color:var(--text2);}
+    .modal-hdr .modal-count{font-size:.78rem;color:var(--muted);font-weight:600;margin-left:.4rem;}
+    .modal-close{background:var(--bg2);border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:.3rem .62rem;cursor:pointer;font-size:1rem;font-family:inherit;}
+    .modal-close:hover{color:var(--text);}
+
+    .ri{background:var(--bg2);border:1.5px solid var(--border);border-radius:10px;padding:.8rem 1rem;margin-bottom:.55rem;cursor:pointer;transition:all .15s;}
+    .ri:hover{border-color:var(--accent);box-shadow:var(--shadow-md);}
+    .ri.current{border-color:var(--accent);background:var(--accent-light);}
+    .ri-top{display:flex;align-items:center;gap:.5rem;margin-bottom:.3rem;}
+    .ri-num{font-size:.7rem;font-weight:800;color:var(--muted);text-transform:uppercase;}
+    .ri-times{font-size:.7rem;font-weight:800;color:var(--wrong);background:var(--wrong-l);padding:.18rem .45rem;border-radius:20px;}
+    .ri-times.repeat{color:#7c3aed;background:rgba(124,58,237,.1);}
+    .ri-q{font-size:.86rem;font-weight:600;color:var(--text);line-height:1.38;}
+    .ri-ans{font-size:.78rem;color:var(--correct);font-weight:700;margin-top:.28rem;}
+
+    .modal-ftr{margin-top:1rem;display:flex;gap:.5rem;flex-wrap:wrap;}
+    .btn-modal{padding:.52rem 1rem;min-height:var(--touch);font-size:.82rem;background:var(--accent);color:#fff;border-radius:9px;cursor:pointer;font-weight:700;flex:1;border:none;transition:background .15s;font-family:inherit;}
+    .btn-modal:hover{background:var(--accent-h);}
+    .btn-modal.sec{background:var(--bg2);color:var(--muted);border:1.5px solid var(--border);}
+    .btn-modal.sec:hover{color:var(--text);}
+    .modal-progress{font-size:.78rem;color:var(--muted);font-weight:600;display:flex;align-items:center;padding-top:.6rem;border-top:1px solid var(--border);margin-top:.6rem;}
+
+    /* ━━━━━ ANIMATIONS ━━━━━ */
+    @keyframes shake{0%,100%{transform:translateX(0);}15%{transform:translateX(-7px);}30%{transform:translateX(7px);}45%{transform:translateX(-5px);}60%{transform:translateX(5px);}75%{transform:translateX(-3px);}}
+    @keyframes success-pop{0%{transform:scale(1);box-shadow:0 0 0 0 rgba(21,128,61,.35);}50%{transform:scale(1.015);box-shadow:0 0 0 14px rgba(21,128,61,0);}100%{transform:scale(1);}}
+    @keyframes flip-in{from{opacity:0;transform:perspective(400px) rotateX(-10deg) translateY(-6px);}to{opacity:1;transform:perspective(400px) rotateX(0) translateY(0);}}
+    @keyframes slide-up{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+    @keyframes score-bump{0%{transform:scale(1);}50%{transform:scale(1.09);}100%{transform:scale(1);}}
+    @keyframes spotlight{0%,100%{outline-color:rgba(180,83,9,0);}50%{outline-color:var(--warn);}}
+
+    .question.anim-shake{animation:shake .48s ease-in-out;}
+    .question.anim-success{animation:success-pop .55s ease-out;}
+    .question.reveal-in{animation:slide-up .38s ease-out both;}
+    .question.review-spotlight{outline:3px solid var(--warn);outline-offset:2px;animation:spotlight 1.2s ease-in-out 3;}
+    .options label.mpulse{animation:flash-opt .6s ease-in-out 3;}
+    @keyframes flash-opt{0%,100%{background:var(--correct-l);}50%{background:rgba(21,128,61,.28);}}
+    .score-pct.bump{animation:score-bump .38s ease-out;}
+    .confetti-piece{position:fixed;width:8px;height:8px;border-radius:2px;pointer-events:none;z-index:9999;animation:confetti-fall 1.1s ease-out forwards;}
+    @keyframes confetti-fall{to{transform:translateY(100vh) rotate(720deg);opacity:0;}}
+
+    footer{text-align:center;padding:2rem;color:var(--muted);font-size:.76rem;border-top:1.5px solid var(--border);margin-top:1rem;}
+
+    /* ━━━━━ RESPONSIVE ━━━━━ */
+    @media(max-width:768px){
+      main{padding:1rem;}
+      .stat-grid{grid-template-columns:repeat(2,1fr);}
+      .bar-row{grid-template-columns:2.8rem 1fr 2.5rem;}
+      .actions .btn-primary,.actions .btn-secondary{flex:1 1 100%;}
+      .donut-wrap{flex-direction:column;align-items:flex-start;}
+    }
+    @media(max-width:480px){
+      :root{--touch:48px;}
+      header h1{font-size:1.08rem;}
+      header .hdr-sub{display:none;}
+      .toolbar{display:grid;grid-template-columns:1fr 1fr;gap:.42rem .55rem;}
+      .toolbar .t-btn,.toolbar .streak{grid-column:1/-1;}
+      .toolbar .streak{justify-self:center;}
+      .q-text{font-size:.9rem;}
+      .ch-nav{flex-direction:column;}
+      .ch-nav a{width:100%;}
+    }
+    @media(prefers-reduced-motion:reduce){
+      .question.anim-shake,.question.anim-success,.question.reveal-in,.question.review-spotlight,.options label.mpulse,.score-pct.bump,.mem-reveal,.modal-box{animation:none!important;}
+      .confetti-piece{display:none;}
+      .bar-fill,.progress-fill{transition:none;}
     }
   </style>
 </head>
 <body>
   <header>
-    <h1>Software Engineering Quiz</h1>
-    <p>Cairo University – Software Engineering Products (Chapters 1–6, 9, 10). Based on Sommerville (Pearson, 2020). 80 MCQ from official worksheet.</p>
-    <div class="mem-toolbar">
-      <label title="Shake wrong answers, flash the correct one, show Remember card">
-        <input type="checkbox" id="mem-mode" checked /> Memorize animations
-      </label>
-      <label title="Scroll to the next unanswered question after you submit">
-        <input type="checkbox" id="mem-auto" checked /> Auto next question
-      </label>
-      <label title="Brief celebration when you get one right">
-        <input type="checkbox" id="mem-confetti" checked /> Success effects
-      </label>
-      <button type="button" class="btn-mem" id="review-wrong" title="Jump to questions you got wrong">
-        Review my mistakes
-      </button>
-      <span class="streak-badge" id="streak-badge" title="Consecutive correct answers">Streak: 0</span>
+    <div class="hdr-top">
+      <div>
+        <h1>Software Engineering Quiz</h1>
+        <div class="hdr-sub">Cairo University · Sommerville (Pearson 2020) · Chapters 1–6, 9–10 · 80 MCQ</div>
+      </div>
+      <button id="theme-btn" title="Toggle dark / light mode">🌙 Dark</button>
+    </div>
+    <div class="toolbar">
+      <label><input type="checkbox" id="mem-mode" checked /> Memorize FX</label>
+      <label><input type="checkbox" id="mem-auto" checked /> Auto-next</label>
+      <label><input type="checkbox" id="mem-confetti" checked /> Confetti</label>
+      <button class="t-btn" id="review-btn">📋 Review Mistakes</button>
+      <span class="streak" id="streak">Streak: 0</span>
     </div>
   </header>
+
   <div class="tabs-wrap">
-    <nav class="tabs" id="tabs" aria-label="Chapters"></nav>
+    <nav class="tabs" id="tabs" aria-label="Navigation"></nav>
   </div>
+
   <main>
     <div id="panels"></div>
+    <div id="stats-panel"></div>
+    <div id="perf-panel"></div>
   </main>
+
+  <!-- Review mistakes modal -->
+  <div id="review-modal" role="dialog" aria-modal="true" aria-label="Review Mistakes">
+    <div class="modal-box">
+      <div class="modal-hdr">
+        <div>
+          <h3>❌ Mistakes to Review</h3>
+          <span class="modal-count" id="modal-count"></span>
+        </div>
+        <button class="modal-close" id="modal-x">✕</button>
+      </div>
+      <div id="modal-list"></div>
+      <div class="modal-progress" id="modal-progress"></div>
+      <div class="modal-ftr">
+        <button class="btn-modal" id="modal-next">Jump to Next →</button>
+        <button class="btn-modal" id="modal-prev">← Previous</button>
+        <button class="btn-modal sec" id="modal-close2">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>Software Engineering Quiz · Cairo University · Built for exam prep 🎓</footer>
+
   <script src="questions.js"></script>
   <script src="fill-short.js"></script>
   <script>
-    const panelsEl = document.getElementById("panels");
-    const tabsEl = document.getElementById("tabs");
-    let activeChapter = 1;
+  (() => {
+    /* ══ STATE ══ */
+    let activeView = 'quiz-1';
     let streak = 0;
-    let revealObserver = null;
+    let revealObs = null;
 
-    const memMode = () => document.getElementById("mem-mode")?.checked !== false;
-    const memAuto = () => document.getElementById("mem-auto")?.checked !== false;
-    const memConfetti = () => document.getElementById("mem-confetti")?.checked !== false;
+    // wrongHistory[qId] = { q, num, times, correctText, lastWrong: timestamp }
+    const wrongHistory = {};
+    // attemptLog = [{ts, qId, qNum, qText, ok, correctText}]
+    const attemptLog   = [];
 
-    function prefersReducedMotion() {
-      return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const $panels = document.getElementById('panels');
+    const $tabs   = document.getElementById('tabs');
+    const $stats  = document.getElementById('stats-panel');
+    const $perf   = document.getElementById('perf-panel');
+
+    const memMode = () => document.getElementById('mem-mode')?.checked !== false;
+    const memAuto = () => document.getElementById('mem-auto')?.checked !== false;
+    const memFx   = () => document.getElementById('mem-confetti')?.checked !== false;
+    const reduced = () => window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+    /* ══ THEME ══ */
+    const themeBtn = document.getElementById('theme-btn');
+    let dark = false;
+    themeBtn.addEventListener('click', () => {
+      dark = !dark;
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      themeBtn.textContent = dark ? '☀️ Light' : '🌙 Dark';
+      document.getElementById('theme-meta').content = dark ? '#0d1117' : '#f0f4ff';
+    });
+
+    /* ══ STREAK ══ */
+    function setStreak(ok) {
+      const el = document.getElementById('streak'); if (!el) return;
+      if (ok) { streak++; el.textContent = 'Streak: '+streak+(streak>=3?' 🔥':''); el.classList.toggle('hot',streak>=5); }
+      else    { streak=0; el.textContent='Streak: 0'; el.classList.remove('hot'); }
     }
 
-    function clearMemAnimations(qEl) {
-      qEl.classList.remove("anim-shake", "anim-success", "review-spotlight");
-      qEl.querySelectorAll(".memorize-pulse").forEach((l) => l.classList.remove("memorize-pulse"));
-      const mem = qEl.querySelector(".memory-reveal");
-      if (mem) mem.remove();
+    /* ══ ANIMATIONS ══ */
+    function clearAnim(q) {
+      q.classList.remove('anim-shake','anim-success','review-spotlight');
+      q.querySelectorAll('.mpulse').forEach(l=>l.classList.remove('mpulse'));
+      q.querySelector('.mem-reveal')?.remove();
     }
-
-    function spawnConfetti(anchor) {
-      if (!memConfetti() || prefersReducedMotion()) return;
-      const rect = anchor.getBoundingClientRect();
-      const colors = ["#22c55e", "#3b82f6", "#f59e0b", "#8b5cf6", "#ec4899"];
-      for (let i = 0; i < 14; i++) {
-        const p = document.createElement("div");
-        p.className = "confetti-piece";
-        p.style.left = rect.left + rect.width / 2 + (Math.random() - 0.5) * 80 + "px";
-        p.style.top = rect.top + 20 + "px";
-        p.style.background = colors[i % colors.length];
-        p.style.animationDuration = 0.8 + Math.random() * 0.6 + "s";
-        p.style.animationDelay = Math.random() * 0.15 + "s";
-        document.body.appendChild(p);
-        setTimeout(() => p.remove(), 1600);
+    function confetti(anchor) {
+      if (!memFx()||reduced()) return;
+      const r=anchor.getBoundingClientRect(), cols=['#22c55e','#3b82f6','#f59e0b','#8b5cf6','#ec4899'];
+      for (let i=0;i<18;i++){
+        const p=document.createElement('div'); p.className='confetti-piece';
+        p.style.cssText=`left:${r.left+r.width/2+(Math.random()-.5)*100}px;top:${r.top+18}px;background:${cols[i%5]};animation-duration:${.75+Math.random()*.65}s;animation-delay:${Math.random()*.18}s`;
+        document.body.appendChild(p); setTimeout(()=>p.remove(),1800);
       }
     }
-
-    function updateStreak(isCorrect) {
-      const badge = document.getElementById("streak-badge");
-      if (!badge) return;
-      if (isCorrect) {
-        streak++;
-        badge.textContent = "Streak: " + streak + (streak >= 3 ? " 🔥" : "");
-        badge.classList.toggle("hot", streak >= 5);
-      } else {
-        streak = 0;
-        badge.textContent = "Streak: 0";
-        badge.classList.remove("hot");
-      }
-    }
-
-    function playMemorizeFeedback(qEl, isCorrect, memoryText) {
-      if (!memMode() || prefersReducedMotion()) return;
-
-      qEl.classList.remove("anim-shake", "anim-success");
-      void qEl.offsetWidth;
-
-      if (isCorrect) {
-        qEl.classList.add("anim-success");
-        if (memConfetti()) spawnConfetti(qEl);
-      } else {
-        qEl.classList.add("anim-shake");
-        const correctLabel = qEl.querySelector(".options label.correct-opt");
-        if (correctLabel) {
-          correctLabel.classList.add("memorize-pulse");
-          setTimeout(() => correctLabel.classList.remove("memorize-pulse"), 2200);
-        }
-        if (memoryText) {
-          const existing = qEl.querySelector(".memory-reveal");
-          if (existing) existing.remove();
-          const card = document.createElement("div");
-          card.className = "memory-reveal";
-          card.innerHTML =
-            '<span class="memory-label">Remember for next time</span>' +
-            '<span class="memory-answer"></span>';
-          card.querySelector(".memory-answer").textContent = memoryText;
-          const fb = qEl.querySelector(".feedback");
-          if (fb) fb.after(card);
-          else qEl.appendChild(card);
+    function playMem(qEl, ok, text) {
+      if (!memMode()||reduced()) return;
+      qEl.classList.remove('anim-shake','anim-success'); void qEl.offsetWidth;
+      if (ok) { qEl.classList.add('anim-success'); if(memFx()) confetti(qEl); }
+      else {
+        qEl.classList.add('anim-shake');
+        const cl=qEl.querySelector('.options label.correct-opt');
+        if (cl){ cl.classList.add('mpulse'); setTimeout(()=>cl.classList.remove('mpulse'),2100); }
+        if (text) {
+          qEl.querySelector('.mem-reveal')?.remove();
+          const card=document.createElement('div'); card.className='mem-reveal';
+          card.innerHTML='<span class="mr-lbl">Remember for next time</span><span class="mr-text"></span>';
+          card.querySelector('.mr-text').textContent=text;
+          const fb=qEl.querySelector('.feedback'); fb?fb.after(card):qEl.appendChild(card);
         }
       }
     }
 
-    function scrollToNextUnanswered(qEl) {
-      if (!memAuto() || prefersReducedMotion()) return;
-      const section = qEl.closest(".quiz-section-body");
-      if (!section) return;
-      const questions = [...section.querySelectorAll(".question")];
-      const idx = questions.indexOf(qEl);
-      const next = questions.slice(idx + 1).find((q) => !q.classList.contains("graded"));
-      const wasWrong = qEl.classList.contains("answered-wrong");
-      if (next) {
-        setTimeout(() => {
-          next.scrollIntoView({ behavior: "smooth", block: "center" });
-          next.classList.add("review-spotlight");
-          setTimeout(() => next.classList.remove("review-spotlight"), 2400);
-        }, wasWrong ? 1200 : 450);
-      }
+    /* ══ SCROLL REVEAL ══ */
+    function initReveal() {
+      if (reduced()) return;
+      revealObs?.disconnect();
+      revealObs = new IntersectionObserver(entries=>{
+        entries.forEach(e=>{
+          if(!e.isIntersecting||e.target.classList.contains('reveal-in')) return;
+          const sibs=[...e.target.parentElement.querySelectorAll('.question')];
+          e.target.style.animationDelay=Math.min(sibs.indexOf(e.target)*.038,.3)+'s';
+          e.target.classList.add('reveal-in'); revealObs.unobserve(e.target);
+        });
+      },{threshold:.07,rootMargin:'0px 0px -40px 0px'});
+      document.querySelectorAll('.question').forEach(q=>revealObs.observe(q));
+    }
+    function autoNext(qEl) {
+      if (!memAuto()||reduced()) return;
+      const body=qEl.closest('.qs-body'); if(!body) return;
+      const all=[...body.querySelectorAll('.question')];
+      const next=all.slice(all.indexOf(qEl)+1).find(q=>!q.classList.contains('graded'));
+      if(!next) return;
+      setTimeout(()=>{
+        next.scrollIntoView({behavior:'smooth',block:'center'});
+        next.classList.add('review-spotlight'); setTimeout(()=>next.classList.remove('review-spotlight'),2200);
+      }, qEl.classList.contains('answered-wrong')?1100:420);
     }
 
-    function initScrollReveal() {
-      if (prefersReducedMotion()) return;
-      if (revealObserver) revealObserver.disconnect();
-      revealObserver = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (!entry.isIntersecting) return;
-            const el = entry.target;
-            if (el.classList.contains("reveal-in")) return;
-            const siblings = [...el.parentElement.querySelectorAll(".question")];
-            const i = siblings.indexOf(el);
-            el.style.animationDelay = Math.min(i * 0.04, 0.4) + "s";
-            el.classList.add("reveal-in");
-            revealObserver.unobserve(el);
-          });
-        },
-        { threshold: 0.08, rootMargin: "0px 0px -40px 0px" }
-      );
-      document.querySelectorAll(".question").forEach((q) => revealObserver.observe(q));
-    }
-
-    function reviewMistakes() {
-      const panel = document.querySelector(".chapter-panel.active");
-      if (!panel) return;
-      const wrong = [...panel.querySelectorAll(".question.answered-wrong")];
-      if (!wrong.length) {
-        alert("No wrong answers in this chapter yet — great job!");
-        return;
-      }
-      wrong.forEach((q) => q.classList.remove("review-spotlight"));
-      const target = wrong.find((q) => !q.dataset.reviewed) || wrong[0];
-      wrong.forEach((q) => delete q.dataset.reviewed);
-      target.dataset.reviewed = "1";
-      target.scrollIntoView({ behavior: "smooth", block: "center" });
-      target.classList.add("review-spotlight");
-      const correctLabel = target.querySelector(".options label.correct-opt span");
-      if (correctLabel && memMode()) {
-        let text = correctLabel.textContent.replace(/^[A-Z]\.\s*/, "").trim();
-        if (target.dataset.type === "tf") {
-          text = target.dataset.answer === "true" ? "True" : "False";
-          if (target.dataset.fix) text += " — " + target.dataset.fix;
+    /* ══ HELPERS ══ */
+    function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+    function letters(n){return 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.slice(0,n);}
+    function normFill(s){return String(s).toLowerCase().replace(/[^a-z0-9\s,/-]/g,'').replace(/\s+/g,' ').trim();}
+    function matchFill(user,json){
+      const u=normFill(user); if(!u) return false;
+      let arr; try{arr=JSON.parse(json);}catch{return false;}
+      return arr.some(raw=>{
+        const e=normFill(raw); if(!e) return false;
+        if(u===e) return true;
+        if(e.includes(',')||e.includes(' and ')){
+          const parts=e.split(/,|\band\b/).map(normFill).filter(Boolean);
+          if(parts.length>1) return parts.every(p=>u.includes(p)||p.includes(u));
         }
-        if (!target.querySelector(".memory-reveal")) {
-          playMemorizeFeedback(target, false, text);
-        }
-      }
-      setTimeout(() => target.classList.remove("review-spotlight"), 3500);
-    }
-
-    function letters(n) {
-      return "ABCDEFGHIJKLMNOPQRSTUVWXYZ".slice(0, n);
-    }
-
-    function renderMcq(ch, chIdx, list, prefix) {
-      return list.map((item, i) => {
-        const id = `ch${ch.id}-${prefix}-${i}`;
-        const opts = item.opts
-          .map(
-            (t, j) =>
-              `<label data-opt="${j}">
-                <input type="radio" name="${id}" value="${j}" />
-                <span><strong>${letters(item.opts.length)[j]}.</strong> ${escapeHtml(t)}</span>
-              </label>`
-          )
-          .join("");
-        return `
-          <div class="question" id="wrap-${id}" data-type="mcq" data-answer="${item.a}">
-            <div class="q-num">${prefix.toUpperCase()} ${i + 1}</div>
-            <div class="q-text">${escapeHtml(item.q)}</div>
-            <div class="options">${opts}</div>
-            <div class="q-actions">
-              <button type="button" class="btn-submit" data-qid="${id}">Submit</button>
-            </div>
-            <div class="feedback" id="fb-${id}"></div>
-          </div>`;
-      }).join("");
-    }
-
-    function renderFill(ch, list) {
-      return list.map((item, i) => {
-        const id = `ch${ch.id}-fill-${i}`;
-        const answers = Array.isArray(item.a) ? item.a : [item.a];
-        const ansAttr = escapeHtml(JSON.stringify(answers));
-        return `
-          <div class="question" id="wrap-${id}" data-type="fill" data-answers="${ansAttr}">
-            <div class="q-num">FILL ${i + 1}</div>
-            <div class="q-text">${escapeHtml(item.q)}</div>
-            <input type="text" class="fill-input" id="input-${id}" placeholder="Type your answer…" autocomplete="off" />
-            <div class="q-actions">
-              <button type="button" class="btn-submit" data-qid="${id}">Submit</button>
-            </div>
-            <div class="feedback" id="fb-${id}"></div>
-          </div>`;
-      }).join("");
-    }
-
-    function renderShort(ch, list) {
-      return list.map((item, i) => {
-        const id = `ch${ch.id}-short-${i}`;
-        return `
-          <div class="question" id="wrap-${id}" data-type="short" data-answer-enc="${encodeURIComponent(item.a)}">
-            <div class="q-num">SHORT ${i + 1}</div>
-            <div class="q-text">${escapeHtml(item.q)}</div>
-            <textarea class="short-textarea" id="input-${id}" placeholder="Write your answer, then submit to see model answer…" rows="4"></textarea>
-            <div class="q-actions">
-              <button type="button" class="btn-submit" data-qid="${id}">Submit & show answer</button>
-            </div>
-            <div class="feedback" id="fb-${id}"></div>
-          </div>`;
-      }).join("");
-    }
-
-    function normalizeFill(s) {
-      return String(s)
-        .toLowerCase()
-        .replace(/[^a-z0-9\s,/-]/g, "")
-        .replace(/\s+/g, " ")
-        .trim();
-    }
-
-    function matchFillAnswer(user, answersJson) {
-      const u = normalizeFill(user);
-      if (!u) return false;
-      let answers;
-      try {
-        answers = JSON.parse(answersJson);
-      } catch {
-        return false;
-      }
-      return answers.some((raw) => {
-        const e = normalizeFill(raw);
-        if (!e) return false;
-        if (u === e) return true;
-        if (e.includes(",") || e.includes(" and ")) {
-          const parts = e.split(/,|\band\b/).map((p) => normalizeFill(p)).filter(Boolean);
-          if (parts.length > 1) {
-            return parts.every((p) => u.includes(p) || p.includes(u));
-          }
-        }
-        return u.includes(e) || e.includes(u);
+        return u.includes(e)||e.includes(u);
       });
     }
+    function getChId(qEl){return +qEl.closest('.chapter-panel')?.id.replace('panel-','')||1;}
 
-
-    function escapeHtml(s) {
-      const d = document.createElement("div");
-      d.textContent = s;
-      return d.innerHTML;
+    /* ══ RENDER MCQ / FILL / SHORT ══ */
+    function renderMcq(ch, list) {
+      return list.map((item,i)=>{
+        const id=`ch${ch.id}-mcq-${i}`;
+        const opts=item.opts.map((t,j)=>
+          `<label data-opt="${j}"><input type="radio" name="${id}" value="${j}"/><span><strong>${letters(item.opts.length)[j]}.</strong> ${esc(t)}</span></label>`
+        ).join('');
+        return `<div class="question" id="wrap-${id}" data-type="mcq" data-answer="${item.a}" data-q-num="${i+1}">
+          <div class="q-num">MCQ ${i+1}</div>
+          <div class="q-text">${esc(item.q)}</div>
+          <div class="options">${opts}</div>
+          <div class="q-actions"><button type="button" class="btn-submit" data-qid="${id}">Submit</button></div>
+          <div class="feedback" id="fb-${id}"></div>
+        </div>`;
+      }).join('');
+    }
+    function renderFill(ch,list){
+      return list.map((item,i)=>{
+        const id=`ch${ch.id}-fill-${i}`, ans=Array.isArray(item.a)?item.a:[item.a];
+        return `<div class="question" id="wrap-${id}" data-type="fill" data-answers="${esc(JSON.stringify(ans))}">
+          <div class="q-num">FILL ${i+1}</div>
+          <div class="q-text">${esc(item.q)}</div>
+          <input type="text" class="fill-input" id="inp-${id}" placeholder="Type your answer…" autocomplete="off"/>
+          <div class="q-actions"><button type="button" class="btn-submit" data-qid="${id}">Submit</button></div>
+          <div class="feedback" id="fb-${id}"></div>
+        </div>`;
+      }).join('');
+    }
+    function renderShort(ch,list){
+      return list.map((item,i)=>{
+        const id=`ch${ch.id}-short-${i}`;
+        return `<div class="question" id="wrap-${id}" data-type="short" data-ans-enc="${encodeURIComponent(item.a)}">
+          <div class="q-num">SHORT ${i+1}</div>
+          <div class="q-text">${esc(item.q)}</div>
+          <textarea class="short-ta" id="inp-${id}" rows="4" placeholder="Write your answer, then submit to see model answer…"></textarea>
+          <div class="q-actions"><button type="button" class="btn-submit" data-qid="${id}">Submit & show answer</button></div>
+          <div class="feedback" id="fb-${id}"></div>
+        </div>`;
+      }).join('');
     }
 
+    /* ══ BUILD UI ══ */
     function buildUI() {
-      QUIZ_DATA.chapters.forEach((ch, idx) => {
-        const tab = document.createElement("button");
-        tab.className = "tab" + (idx === 0 ? " active" : "");
-        tab.textContent = `Ch ${ch.id}`;
-        tab.title = ch.title;
-        tab.dataset.ch = ch.id;
-        tab.addEventListener("click", () => switchChapter(ch.id));
-        tabsEl.appendChild(tab);
+      QUIZ_DATA.chapters.forEach((ch,idx)=>{
+        // tab
+        const tab=document.createElement('button');
+        tab.className='tab'+(idx===0?' active':'');
+        tab.textContent=`Ch ${ch.id}`;
+        tab.title=ch.title; tab.dataset.view=`quiz-${ch.id}`;
+        tab.addEventListener('click',()=>switchView(`quiz-${ch.id}`));
+        $tabs.appendChild(tab);
 
-        const panel = document.createElement("div");
-        panel.className = "chapter-panel" + (idx === 0 ? " active" : "");
-        panel.id = `panel-${ch.id}`;
-        const mcqCount = ch.mcq.length;
-        const fillCount = (ch.fill || []).length;
-        const shortCount = (ch.short || []).length;
-        const scorable = mcqCount + fillCount;
-        const total = scorable + shortCount;
-        const navFill = fillCount ? `<a href="#ch${ch.id}-fill">Fill in blanks (Q3)</a>` : "";
-        const navShort = shortCount ? `<a href="#ch${ch.id}-short">Short answer (Q4)</a>` : "";
-        const fillBlock = fillCount
-          ? `
-          <section class="quiz-section fill-section" id="ch${ch.id}-fill" data-section="fill">
-            <div class="quiz-section-header">
-              <div>
-                <h3>Fill in the blanks — Q(3)</h3>
-                <p class="meta">${fillCount} questions · type the missing term(s)</p>
-              </div>
-              <span class="section-score" id="score-fill-${ch.id}"><strong>—</strong> · 0 / ${fillCount} submitted</span>
+        const mcqN=(ch.mcq||[]).length, fillN=(ch.fill||[]).length, shortN=(ch.short||[]).length;
+        const total=mcqN+fillN+shortN;
+
+        const fillBlock=fillN?`
+          <section class="quiz-section fill-section" id="ch${ch.id}-fill">
+            <div class="qs-header">
+              <div><h3>Fill in the blanks</h3><p class="qs-meta">${fillN} questions</p></div>
+              <span class="sec-score" id="scr-fill-${ch.id}"><strong>—</strong> · 0/${fillN}</span>
             </div>
-            <div class="quiz-section-body" id="fill-${ch.id}">${renderFill(ch, ch.fill)}</div>
-            <div class="section-actions">
-              <button type="button" class="btn-section" data-submit-section="${ch.id}" data-section-type="fill">Submit all answered (Fill)</button>
-              <button type="button" class="btn-section" data-reset-section="${ch.id}" data-section-type="fill">Reset Fill</button>
+            <div class="qs-body">${renderFill(ch,ch.fill)}</div>
+            <div class="sec-actions">
+              <button class="btn-sec" data-sub-sec="${ch.id}" data-sec-type="fill">Submit all Fill</button>
+              <button class="btn-sec" data-rst-sec="${ch.id}" data-sec-type="fill">Reset Fill</button>
             </div>
-          </section>`
-          : "";
-        const shortBlock = shortCount
-          ? `
-          <section class="quiz-section short-section" id="ch${ch.id}-short" data-section="short">
-            <div class="quiz-section-header">
-              <div>
-                <h3>Short answer — Q(4)</h3>
-                <p class="meta">${shortCount} questions · write answer, then reveal model solution</p>
-              </div>
-              <span class="section-score" id="score-short-${ch.id}"><strong>—</strong> · 0 / ${shortCount} reviewed</span>
+          </section>`:'';
+        const shortBlock=shortN?`
+          <section class="quiz-section short-section" id="ch${ch.id}-short">
+            <div class="qs-header">
+              <div><h3>Short answer</h3><p class="qs-meta">${shortN} questions</p></div>
+              <span class="sec-score" id="scr-short-${ch.id}"><strong>—</strong> · 0/${shortN}</span>
             </div>
-            <div class="quiz-section-body" id="short-${ch.id}">${renderShort(ch, ch.short)}</div>
-            <div class="section-actions">
-              <button type="button" class="btn-section" data-submit-section="${ch.id}" data-section-type="short">Submit all (Short)</button>
-              <button type="button" class="btn-section" data-reset-section="${ch.id}" data-section-type="short">Reset Short</button>
+            <div class="qs-body">${renderShort(ch,ch.short)}</div>
+            <div class="sec-actions">
+              <button class="btn-sec" data-sub-sec="${ch.id}" data-sec-type="short">Submit all Short</button>
+              <button class="btn-sec" data-rst-sec="${ch.id}" data-sec-type="short">Reset Short</button>
             </div>
-          </section>`
-          : "";
-        panel.innerHTML = `
-          <h2>${escapeHtml(ch.title)}</h2>
-          <div class="score-box sticky-score" id="score-${ch.id}">
-            <h3>Chapter score</h3>
-            <div class="score-pct" id="score-pct-${ch.id}">—</div>
-            <p id="score-detail-${ch.id}" style="margin:0.5rem 0 0;color:var(--muted)">MCQ + Fill are scored. Short answers show model solutions for study.</p>
-            <div class="progress-bar" title="Correct ÷ submitted (scored sections)"><div class="progress-fill" id="score-bar-${ch.id}" style="width:0%"></div></div>
-            <p id="score-progress-${ch.id}" style="margin:0.5rem 0 0;font-size:0.85rem;color:var(--muted)">0 / ${total} submitted</p>
+          </section>`:'';
+
+        const navFill  = fillN  ? `<a href="#ch${ch.id}-fill">Fill in blanks</a>`:'';
+        const navShort = shortN ? `<a href="#ch${ch.id}-short">Short answer</a>`:'';
+
+        const panel=document.createElement('div');
+        panel.className='chapter-panel'+(idx===0?' active':'');
+        panel.id=`panel-${ch.id}`;
+        panel.innerHTML=`
+          <h2 class="page-title">${esc(ch.title)}</h2>
+          <div class="score-box" id="scr-${ch.id}">
+            <h3>Your score</h3>
+            <div class="score-pct" id="scr-pct-${ch.id}">—</div>
+            <p class="score-meta" id="scr-detail-${ch.id}">Answer questions to see your score.</p>
+            <div class="progress-bar"><div class="progress-fill" id="scr-bar-${ch.id}" style="width:0%"></div></div>
+            <p class="score-meta" id="scr-prog-${ch.id}" style="margin-top:.4rem">0 / ${total} submitted</p>
           </div>
-          <nav class="chapter-nav" aria-label="Jump to section">
-            <a href="#ch${ch.id}-mcq">Multiple choice (Q1)</a>
-            ${navFill}
-            ${navShort}
+          <nav class="ch-nav">
+            <a href="#ch${ch.id}-mcq">Multiple choice (${mcqN})</a>
+            ${navFill}${navShort}
           </nav>
-
-          <section class="quiz-section mcq-section" id="ch${ch.id}-mcq" data-section="mcq">
-            <div class="quiz-section-header">
-              <div>
-                <h3>Multiple choice — Q(1)</h3>
-                <p class="meta">${mcqCount} questions · check one answer per question</p>
-              </div>
-              <span class="section-score" id="score-mcq-${ch.id}"><strong>—</strong> · 0 / ${mcqCount} submitted</span>
+          <section class="quiz-section mcq-section" id="ch${ch.id}-mcq">
+            <div class="qs-header">
+              <div><h3>Multiple Choice</h3><p class="qs-meta">${mcqN} questions · select one answer</p></div>
+              <span class="sec-score" id="scr-mcq-${ch.id}"><strong>—</strong> · 0/${mcqN}</span>
             </div>
-            <div class="quiz-section-body" id="mcq-${ch.id}">${renderMcq(ch, idx, ch.mcq, "mcq")}</div>
-            <div class="section-actions">
-              <button type="button" class="btn-section" data-submit-section="${ch.id}" data-section-type="mcq">Submit all answered (MCQ)</button>
-              <button type="button" class="btn-section" data-reset-section="${ch.id}" data-section-type="mcq">Reset MCQ</button>
+            <div class="qs-body" id="mcq-body-${ch.id}">${renderMcq(ch,ch.mcq)}</div>
+            <div class="sec-actions">
+              <button class="btn-sec" data-sub-sec="${ch.id}" data-sec-type="mcq">Submit all answered</button>
+              <button class="btn-sec" data-rst-sec="${ch.id}" data-sec-type="mcq">Reset MCQ</button>
             </div>
           </section>
-
-          ${fillBlock}
-          ${shortBlock}
-
+          ${fillBlock}${shortBlock}
           <div class="actions">
-            <button type="button" class="btn-primary" data-submit-all="${ch.id}">Submit all answered (entire chapter)</button>
-            <button type="button" class="btn-secondary" data-reset="${ch.id}">Reset entire chapter</button>
+            <button class="btn-primary" data-sub-all="${ch.id}">Submit all answered</button>
+            <button class="btn-secondary" data-rst-all="${ch.id}">Reset chapter</button>
           </div>`;
-        panelsEl.appendChild(panel);
+        $panels.appendChild(panel);
       });
 
-      document.querySelectorAll(".btn-submit").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const wrap = document.getElementById("wrap-" + btn.dataset.qid);
-          if (wrap) gradeQuestion(wrap);
-        });
-      });
+      // Stats tab
+      const st=document.createElement('button'); st.className='tab'; st.textContent='📊 Stats';
+      st.dataset.view='stats'; st.addEventListener('click',()=>switchView('stats'));
+      $tabs.appendChild(st);
+      // Perf tab
+      const pt=document.createElement('button'); pt.className='tab'; pt.textContent='📈 Performance';
+      pt.dataset.view='perf'; pt.addEventListener('click',()=>switchView('perf'));
+      $tabs.appendChild(pt);
 
-      document.querySelectorAll("[data-submit-all]").forEach((btn) => {
-        btn.addEventListener("click", () => gradeChapter(+btn.dataset.submitAll, false));
+      // Events
+      document.addEventListener('click', e=>{
+        const btn=e.target.closest('.btn-submit[data-qid]');
+        if(btn){const w=document.getElementById('wrap-'+btn.dataset.qid);if(w) gradeQ(w);}
       });
-      document.querySelectorAll("[data-submit-section]").forEach((btn) => {
-        btn.addEventListener("click", () =>
-          gradeSection(+btn.dataset.submitSection, btn.dataset.sectionType)
-        );
-      });
-      document.querySelectorAll("[data-reset-section]").forEach((btn) => {
-        btn.addEventListener("click", () =>
-          resetSection(+btn.dataset.resetSection, btn.dataset.sectionType)
-        );
-      });
-      document.querySelectorAll("[data-reset]").forEach((btn) => {
-        btn.addEventListener("click", () => resetChapter(+btn.dataset.reset));
-      });
-
-      document.querySelectorAll(".chapter-nav a").forEach((link) => {
-        link.addEventListener("click", (e) => {
-          e.preventDefault();
-          const target = document.querySelector(link.getAttribute("href"));
-          if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
-        });
-      });
-
-      document.addEventListener("keydown", (e) => {
-        if (e.key !== "Enter") return;
-        const active = document.activeElement;
-        if (!active) return;
-        const wrap = active.closest(".question");
-        if (!wrap) return;
-        if (active.type === "radio" || active.classList.contains("fill-input")) {
-          e.preventDefault();
-          gradeQuestion(wrap);
+      document.querySelectorAll('[data-sub-all]').forEach(b=>b.addEventListener('click',()=>gradeChapter(+b.dataset.subAll)));
+      document.querySelectorAll('[data-rst-all]').forEach(b=>b.addEventListener('click',()=>resetChapter(+b.dataset.rstAll)));
+      document.querySelectorAll('[data-sub-sec]').forEach(b=>b.addEventListener('click',()=>gradeSection(+b.dataset.subSec,b.dataset.secType)));
+      document.querySelectorAll('[data-rst-sec]').forEach(b=>b.addEventListener('click',()=>resetSection(+b.dataset.rstSec,b.dataset.secType)));
+      document.querySelectorAll('.ch-nav a').forEach(a=>a.addEventListener('click',e=>{
+        e.preventDefault(); document.querySelector(a.getAttribute('href'))?.scrollIntoView({behavior:'smooth',block:'start'});
+      }));
+      document.addEventListener('keydown',e=>{
+        if(e.key!=='Enter') return;
+        const wrap=document.activeElement?.closest('.question'); if(!wrap) return;
+        if(document.activeElement.type==='radio'||document.activeElement.classList.contains('fill-input')){
+          e.preventDefault(); gradeQ(wrap);
         }
       });
+      document.getElementById('review-btn').addEventListener('click',openReviewModal);
+      document.getElementById('modal-x').addEventListener('click',closeModal);
+      document.getElementById('modal-close2').addEventListener('click',closeModal);
+      document.getElementById('modal-next').addEventListener('click',jumpNext);
+      document.getElementById('modal-prev').addEventListener('click',jumpPrev);
+      document.getElementById('review-modal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal();});
 
-      document.getElementById("review-wrong")?.addEventListener("click", reviewMistakes);
-      initScrollReveal();
-      updateStickyOffsets();
+      initReveal(); updateOffsets();
     }
 
-    function switchChapter(id) {
-      activeChapter = id;
-      document.querySelectorAll(".tab").forEach((t) => {
-        t.classList.toggle("active", +t.dataset.ch === id);
+    /* ══ SWITCH VIEW ══ */
+    function switchView(view) {
+      activeView=view;
+      $tabs.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.view===view));
+      document.querySelectorAll('.chapter-panel').forEach(p=>{
+        p.classList.toggle('active',view===`quiz-${p.id.replace('panel-','')}`);
       });
-      document.querySelectorAll(".chapter-panel").forEach((p) => {
-        p.classList.toggle("active", p.id === `panel-${id}`);
+      $stats.classList.toggle('active',view==='stats');
+      $perf.classList.toggle('active',view==='perf');
+      if(view==='stats') renderStats();
+      if(view==='perf')  renderPerf();
+      if(view.startsWith('quiz')) initReveal();
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+    window.switchViewGlobal = switchView;
+
+    /* ══ GRADING ══ */
+    function gradeQ(qEl) {
+      const type=qEl.dataset.type;
+      const answer=type==='short'&&qEl.dataset.ansEnc ? decodeURIComponent(qEl.dataset.ansEnc) : qEl.dataset.answer;
+      const fb=qEl.querySelector('.feedback');
+      const subBtn=qEl.querySelector('.btn-submit');
+      const labels=qEl.querySelectorAll('.options label');
+      const qId=qEl.id.replace('wrap-','');
+      const qNum=+qEl.dataset.qNum||0;
+      const qText=qEl.querySelector('.q-text')?.textContent||'';
+
+      labels.forEach(l=>l.classList.remove('correct-opt','wrong-opt','mpulse'));
+      qEl.classList.remove('answered-correct','answered-wrong','unanswered');
+      clearAnim(qEl); qEl.querySelector('.model-ans')?.remove();
+      fb.className='feedback'; fb.textContent='';
+
+      if(type==='fill'){
+        const val=qEl.querySelector('.fill-input')?.value?.trim()||'';
+        if(!val){qEl.classList.add('unanswered');fb.className='feedback show bad';fb.textContent='Type an answer, then submit.';return null;}
+        const ok=matchFill(val,qEl.dataset.answers);
+        let mem=''; try{mem=JSON.parse(qEl.dataset.answers)[0];}catch{}
+        doFinish(qEl,ok,fb,subBtn,ok?'Correct!':'Not quite — see correct answer.',mem);
+        record(qId,qNum,qText,ok,mem);
+        updateScore(getChId(qEl)); bumpScore(getChId(qEl)); autoNext(qEl);
+        return ok;
+      }
+      if(type==='short'){
+        const val=qEl.querySelector('.short-ta')?.value?.trim()||'';
+        if(!val){qEl.classList.add('unanswered');fb.className='feedback show bad';fb.textContent='Write an answer first, then submit to see model solution.';return null;}
+        qEl.classList.add('graded','answered-correct'); qEl.dataset.gradedCorrect='1';
+        fb.className='feedback show ok'; fb.textContent='Compare your answer with the model solution below.';
+        if(subBtn) subBtn.textContent='Reviewed ✓';
+        const card=document.createElement('div'); card.className='model-ans';
+        card.innerHTML='<span class="ma-lbl">Model answer (official solution sheet)</span><div class="ma-text"></div>';
+        card.querySelector('.ma-text').textContent=answer;
+        fb.after(card); qEl.classList.add('anim-success');
+        updateScore(getChId(qEl)); autoNext(qEl); return true;
+      }
+      // MCQ
+      const sel=qEl.querySelector('input[type=radio]:checked');
+      if(!sel){qEl.classList.add('unanswered');fb.className='feedback show bad';fb.textContent='Pick an answer, then submit.';return null;}
+      const ci=+answer; let ok=+sel.value===ci, correctText='';
+      labels.forEach(l=>{
+        if(+l.dataset.opt===ci){l.classList.add('correct-opt');correctText=l.querySelector('span').textContent.replace(/^[A-Z]\.\s*/,'').trim();}
+        if(+l.dataset.opt===+sel.value&&!ok) l.classList.add('wrong-opt');
       });
-      initScrollReveal();
+      doFinish(qEl,ok,fb,subBtn,ok?'Correct — well done!':'Incorrect. See highlighted answer.',ok?null:correctText);
+      record(qId,qNum,qText,ok,correctText);
+      updateScore(getChId(qEl)); bumpScore(getChId(qEl)); autoNext(qEl);
+      return ok;
     }
 
-    function gradeQuestion(qEl) {
-      const type = qEl.dataset.type;
-      const answer =
-        type === "short" && qEl.dataset.answerEnc
-          ? decodeURIComponent(qEl.dataset.answerEnc)
-          : qEl.dataset.answer;
-      const fb = qEl.querySelector(".feedback");
-      const submitBtn = qEl.querySelector(".btn-submit");
-      const labels = qEl.querySelectorAll(".options label");
-      const existingModel = qEl.querySelector(".model-answer");
+    function doFinish(qEl,ok,fb,subBtn,msg,memText){
+      qEl.classList.add('graded'); qEl.dataset.gradedCorrect=ok?'1':'0';
+      qEl.classList.add(ok?'answered-correct':'answered-wrong');
+      fb.className='feedback show '+(ok?'ok':'bad'); fb.textContent=msg;
+      if(subBtn) subBtn.textContent=ok?'Submitted ✓':'Submitted ✗';
+      playMem(qEl,ok,ok?null:memText); setStreak(ok);
+    }
 
-      labels.forEach((l) => l.classList.remove("correct-opt", "wrong-opt", "memorize-pulse"));
-      qEl.classList.remove("answered-correct", "answered-wrong", "unanswered");
-      clearMemAnimations(qEl);
-      if (existingModel) existingModel.remove();
-      fb.classList.remove("show", "ok", "bad");
-      fb.textContent = "";
-
-      if (type === "fill") {
-        const input = qEl.querySelector(".fill-input");
-        const val = input?.value?.trim() || "";
-        if (!val) {
-          qEl.classList.add("unanswered");
-          fb.classList.add("show", "bad");
-          fb.textContent = "Type an answer, then submit.";
-          return null;
-        }
-        const isCorrect = matchFillAnswer(val, qEl.dataset.answers);
-        qEl.classList.add("graded");
-        qEl.dataset.gradedCorrect = isCorrect ? "1" : "0";
-        let memoryText = "";
-        try {
-          memoryText = JSON.parse(qEl.dataset.answers)[0];
-        } catch {}
-        if (isCorrect) {
-          qEl.classList.add("answered-correct");
-          fb.classList.add("show", "ok");
-          fb.textContent = "Correct!";
-          if (submitBtn) submitBtn.textContent = "Submitted ✓";
-        } else {
-          qEl.classList.add("answered-wrong");
-          fb.classList.add("show", "bad");
-          fb.textContent = "Not quite — see the correct answer below.";
-          if (submitBtn) submitBtn.textContent = "Submitted ✗";
-        }
-        playMemorizeFeedback(qEl, isCorrect, isCorrect ? null : memoryText);
-        updateStreak(isCorrect);
-        const chId = +qEl.closest(".chapter-panel").id.replace("panel-", "");
-        updateChapterScore(chId);
-        bumpScoreDisplay(chId);
-        scrollToNextUnanswered(qEl);
-        return isCorrect;
+    function record(qId,qNum,qText,ok,correctText){
+      attemptLog.push({ts:Date.now(),qId,qNum,qText,ok,correctText});
+      if(!ok){
+        if(!wrongHistory[qId]) wrongHistory[qId]={q:qText,num:qNum,times:0,correctText,lastWrong:0};
+        wrongHistory[qId].times++;
+        wrongHistory[qId].correctText=correctText||wrongHistory[qId].correctText;
+        wrongHistory[qId].lastWrong=Date.now();
       }
+    }
 
-      if (type === "short") {
-        const ta = qEl.querySelector(".short-textarea");
-        const val = ta?.value?.trim() || "";
-        if (!val) {
-          qEl.classList.add("unanswered");
-          fb.classList.add("show", "bad");
-          fb.textContent = "Write an answer first (for practice), then submit to see the model solution.";
-          return null;
-        }
-        qEl.classList.add("graded", "answered-correct");
-        qEl.dataset.gradedCorrect = "1";
-        fb.classList.add("show", "ok");
-        fb.textContent = "Compare your answer with the model solution below.";
-        if (submitBtn) submitBtn.textContent = "Reviewed ✓";
-        const card = document.createElement("div");
-        card.className = "model-answer";
-        card.innerHTML =
-          '<span class="memory-label">Model answer (from solution sheet)</span>' +
-          '<div class="memory-answer"></div>';
-        card.querySelector(".memory-answer").textContent = answer;
-        fb.after(card);
-        qEl.classList.add("anim-success");
-        const chId = +qEl.closest(".chapter-panel").id.replace("panel-", "");
-        updateChapterScore(chId);
-        scrollToNextUnanswered(qEl);
-        return true;
-      }
+    /* ══ SCORING ══ */
+    function scoreQs(qs){
+      const list=[...qs]; let g=0,c=0;
+      list.forEach(q=>{if(!q.classList.contains('graded'))return;g++;if(q.dataset.gradedCorrect==='1')c++;});
+      return{total:list.length,graded:g,correct:c,pct:g?Math.round(c/g*100):null};
+    }
+    function fmtSec(id,s){const el=document.getElementById(id);if(el)el.innerHTML=`<strong>${s.pct!==null?s.pct+'%':'—'}</strong> · ${s.graded}/${s.total}`;}
+    function updateScore(chId){
+      const panel=document.getElementById(`panel-${chId}`);
+      const mS=scoreQs(panel?.querySelectorAll('.mcq-section .question')||[]);
+      const fS=scoreQs(panel?.querySelectorAll('.fill-section .question')||[]);
+      const sS=scoreQs(panel?.querySelectorAll('.short-section .question')||[]);
+      const totG=mS.graded+fS.graded, totC=mS.correct+fS.correct, totT=mS.total+fS.total;
+      const allSub=totG+sS.graded, allTot=totT+sS.total;
+      fmtSec(`scr-mcq-${chId}`,mS); fmtSec(`scr-fill-${chId}`,fS);
+      const sse=document.getElementById(`scr-short-${chId}`);
+      if(sse) sse.innerHTML=`<strong>${sS.graded?'✓':'—'}</strong> · ${sS.graded}/${sS.total}`;
+      const pct=totG?Math.round(totC/totG*100):null;
+      document.getElementById(`scr-pct-${chId}`).textContent=pct!==null?pct+'%':'—';
+      document.getElementById(`scr-detail-${chId}`).textContent=totG?`${totC}/${totG} correct · Short: ${sS.graded}/${sS.total} reviewed`:'Answer questions to see your score.';
+      document.getElementById(`scr-bar-${chId}`).style.width=(pct||0)+'%';
+      document.getElementById(`scr-prog-${chId}`).textContent=`${allSub} / ${allTot} submitted`;
+    }
+    function bumpScore(chId){
+      const el=document.getElementById(`scr-pct-${chId}`);if(!el||reduced())return;
+      el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump');
+    }
 
-      const selected = qEl.querySelector('input[type="radio"]:checked');
+    /* ══ GRADE/RESET CHAPTER & SECTION ══ */
+    function gradeSection(chId,type){
+      const panel=document.getElementById(`panel-${chId}`);
+      const sec=panel?.querySelector(`.${type}-section`);if(!sec)return;
+      let n=0;
+      sec.querySelectorAll('.question').forEach(qEl=>{
+        const t=qEl.dataset.type;
+        if(t==='fill'&&!qEl.querySelector('.fill-input')?.value?.trim())return;
+        if(t==='short'&&!qEl.querySelector('.short-ta')?.value?.trim())return;
+        if((t==='mcq'||t==='tf')&&!qEl.querySelector('input[type=radio]:checked'))return;
+        gradeQ(qEl);n++;
+      });
+      updateScore(chId);
+      if(!n) alert('Select at least one answer first.');
+    }
+    function gradeChapter(chId){
+      const panel=document.getElementById(`panel-${chId}`);let n=0;
+      panel?.querySelectorAll('.question').forEach(qEl=>{
+        const t=qEl.dataset.type;
+        if(t==='fill'&&!qEl.querySelector('.fill-input')?.value?.trim())return;
+        if(t==='short'&&!qEl.querySelector('.short-ta')?.value?.trim())return;
+        if((t==='mcq'||t==='tf')&&!qEl.querySelector('input[type=radio]:checked'))return;
+        gradeQ(qEl);n++;
+      });
+      updateScore(chId);
+      if(!n) alert('Select at least one answer before submitting all.');
+    }
+    function resetSection(chId,type){
+      const panel=document.getElementById(`panel-${chId}`);
+      const sec=panel?.querySelector(`.${type}-section`);if(!sec)return;
+      clearRoot(sec);updateScore(chId);
+    }
+    function resetChapter(chId){
+      const panel=document.getElementById(`panel-${chId}`);if(!panel)return;
+      streak=0;setStreak(false);clearRoot(panel);updateScore(chId);
+    }
+    function clearRoot(root){
+      root.querySelectorAll('input[type=radio]').forEach(i=>i.checked=false);
+      root.querySelectorAll('.fill-input').forEach(i=>i.value='');
+      root.querySelectorAll('.short-ta').forEach(i=>i.value='');
+      root.querySelectorAll('.question').forEach(q=>{
+        q.classList.remove('answered-correct','answered-wrong','unanswered','graded');
+        delete q.dataset.gradedCorrect;delete q.dataset.reviewed;
+        clearAnim(q);q.querySelector('.model-ans')?.remove();
+        q.querySelectorAll('.options label').forEach(l=>l.classList.remove('correct-opt','wrong-opt','mpulse'));
+        const fb=q.querySelector('.feedback');if(fb){fb.className='feedback';fb.textContent='';}
+        const sb=q.querySelector('.btn-submit');if(sb)sb.textContent=q.dataset.type==='short'?'Submit & show answer':'Submit';
+      });
+    }
 
-      if (!selected) {
-        qEl.classList.add("unanswered");
-        fb.classList.add("show", "bad");
-        fb.textContent = "Pick an answer, then submit.";
-        return null;
-      }
+    /* ══ REVIEW MISTAKES MODAL ══ */
+    let reviewQueue=[];  // sorted by times desc, then recent
+    let reviewIdx=0;
 
-      let isCorrect = false;
-      let correctLabel = null;
+    function sortedMistakes(){
+      return Object.keys(wrongHistory).sort((a,b)=>
+        wrongHistory[b].times-wrongHistory[a].times || wrongHistory[b].lastWrong-wrongHistory[a].lastWrong
+      );
+    }
 
-      if (type === "mcq") {
-        const correctIdx = +answer;
-        isCorrect = +selected.value === correctIdx;
-        labels.forEach((l) => {
-          if (+l.dataset.opt === correctIdx) {
-            l.classList.add("correct-opt");
-            correctLabel = l.querySelector("span").textContent;
+    function openReviewModal(){
+      const keys=sortedMistakes();
+      if(!keys.length){alert('No mistakes yet — keep going! 🎉');return;}
+      reviewQueue=keys; reviewIdx=0;
+      renderModalList();
+      document.getElementById('review-modal').classList.add('open');
+    }
+    function closeModal(){document.getElementById('review-modal').classList.remove('open');}
+
+    function renderModalList(){
+      const list=document.getElementById('modal-list');
+      const count=document.getElementById('modal-count');
+      const prog=document.getElementById('modal-progress');
+      count.textContent=`${reviewQueue.length} question${reviewQueue.length!==1?'s':''} wrong`;
+      prog.textContent=`Reviewing ${reviewIdx+1} of ${reviewQueue.length}`;
+
+      list.innerHTML=reviewQueue.map((qId,i)=>{
+        const h=wrongHistory[qId];
+        const isCurrent=i===reviewIdx;
+        const isRepeat=h.times>=2;
+        return `<div class="ri${isCurrent?' current':''}" data-idx="${i}" data-qid="${qId}">
+          <div class="ri-top">
+            <span class="ri-num">Q${h.num}</span>
+            <span class="ri-times${isRepeat?' repeat':''}">❌ ${h.times}× wrong</span>
+          </div>
+          <div class="ri-q">${esc(h.q)}</div>
+          <div class="ri-ans">✅ ${esc(h.correctText||'—')}</div>
+        </div>`;
+      }).join('');
+
+      list.querySelectorAll('.ri').forEach(item=>{
+        item.addEventListener('click',()=>{
+          reviewIdx=+item.dataset.idx;
+          closeModal();
+          jumpToQ(item.dataset.qid);
+        });
+      });
+    }
+
+    function jumpNext(){
+      if(!reviewQueue.length)return;
+      const qId=reviewQueue[reviewIdx];
+      jumpToQ(qId);
+      reviewIdx=(reviewIdx+1)%reviewQueue.length;
+      closeModal();
+    }
+    function jumpPrev(){
+      if(!reviewQueue.length)return;
+      reviewIdx=(reviewIdx-1+reviewQueue.length)%reviewQueue.length;
+      renderModalList();
+      jumpToQ(reviewQueue[reviewIdx]);
+      closeModal();
+    }
+    function jumpToQ(qId){
+      const el=document.getElementById('wrap-'+qId);if(!el)return;
+      const panel=el.closest('.chapter-panel');
+      if(panel) switchView(`quiz-${panel.id.replace('panel-','')}`);
+      setTimeout(()=>{
+        el.scrollIntoView({behavior:'smooth',block:'center'});
+        el.classList.remove('review-spotlight');void el.offsetWidth;
+        el.classList.add('review-spotlight');
+        setTimeout(()=>el.classList.remove('review-spotlight'),3800);
+      },120);
+    }
+
+    /* ══ STATS PAGE ══ */
+    function renderStats(){
+      const total=attemptLog.length;
+      const correct=attemptLog.filter(a=>a.ok).length;
+      const wrong=total-correct;
+      const pct=total?Math.round(correct/total*100):0;
+      const wKeys=Object.keys(wrongHistory);
+      const repeats=wKeys.filter(k=>wrongHistory[k].times>=2);
+      const uniqueAttempted=new Set(attemptLog.map(a=>a.qId)).size;
+
+      // SVG donut
+      const r=52,cx=60,cy=60,circ=2*Math.PI*r;
+      const filled=total?correct/total*circ:0;
+      const donut=`<svg class="donut" width="120" height="120" viewBox="0 0 120 120">
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--border)" stroke-width="13"/>
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--correct)" stroke-width="13"
+          stroke-dasharray="${filled} ${circ}" stroke-dashoffset="${circ*.25}" stroke-linecap="round"
+          style="transition:stroke-dasharray .6s ease"/>
+        <text x="${cx}" y="${cy-7}" dominant-baseline="middle" text-anchor="middle"
+          font-size="18" font-weight="900" fill="var(--accent)">${pct}%</text>
+        <text x="${cx}" y="${cy+10}" dominant-baseline="middle" text-anchor="middle"
+          font-size="9" font-weight="700" fill="var(--muted)">CORRECT</text>
+      </svg>`;
+
+      const sortedWrong=wKeys.sort((a,b)=>wrongHistory[b].times-wrongHistory[a].times);
+
+      // Accuracy by question number heatmap-bar
+      const qAccuracy=QUIZ_DATA.chapters[0]?.mcq.map((item,i)=>{
+        const qId=`ch1-mcq-${i}`;
+        const attempts=attemptLog.filter(a=>a.qId===qId);
+        const c=attempts.filter(a=>a.ok).length;
+        return{num:i+1,attempts:attempts.length,correct:c,pct:attempts.length?Math.round(c/attempts.length*100):null};
+      })||[];
+
+      $stats.innerHTML=`
+        <h2 class="page-title">📊 Statistics & Mistake Tracker</h2>
+
+        <div class="stat-grid">
+          <div class="stat-card"><div class="stat-val">${total}</div><div class="stat-lbl">Total attempts</div></div>
+          <div class="stat-card"><div class="stat-val g">${correct}</div><div class="stat-lbl">Correct</div></div>
+          <div class="stat-card"><div class="stat-val r">${wrong}</div><div class="stat-lbl">Wrong</div></div>
+          <div class="stat-card"><div class="stat-val o">${pct}%</div><div class="stat-lbl">Accuracy</div></div>
+          <div class="stat-card"><div class="stat-val p">${repeats.length}</div><div class="stat-lbl">Repeat mistakes</div></div>
+          <div class="stat-card"><div class="stat-val">${uniqueAttempted}</div><div class="stat-lbl">Questions tried</div></div>
+        </div>
+
+        <div class="section-box">
+          <h3>🎯 Overall accuracy</h3>
+          <div class="donut-wrap">
+            ${donut}
+            <div class="donut-legend">
+              <div class="legend-row"><span class="legend-dot" style="background:var(--correct)"></span>${correct} correct</div>
+              <div class="legend-row"><span class="legend-dot" style="background:var(--wrong)"></span>${wrong} wrong</div>
+              <div class="legend-row"><span class="legend-dot" style="background:var(--border)"></span>${80-uniqueAttempted} not yet tried</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-box">
+          <h3>🔁 Questions wrong multiple times <span style="font-size:.78rem;font-weight:400;color:var(--muted)">(${repeats.length} questions)</span></h3>
+          ${!repeats.length
+            ? `<div class="empty"><div class="empty-icon">🏆</div><p>No repeat mistakes yet — keep it up!</p></div>`
+            : repeats.sort((a,b)=>wrongHistory[b].times-wrongHistory[a].times).map(qId=>{
+                const h=wrongHistory[qId];
+                return `<div class="mistake-card">
+                  <div class="mc-header">
+                    <span class="mc-num">Q${h.num}</span>
+                    <span class="mc-badge repeat">🔁 ${h.times}× wrong</span>
+                    <button class="mc-jump" onclick="(()=>{const e=document.getElementById('wrap-${qId}');if(e){const p=e.closest('.chapter-panel');if(p)window.switchViewGlobal('quiz-'+p.id.replace('panel-',''));setTimeout(()=>{e.scrollIntoView({behavior:'smooth',block:'center'});e.classList.add('review-spotlight');setTimeout(()=>e.classList.remove('review-spotlight'),3500);},130);}})()">Jump ↗</button>
+                  </div>
+                  <div class="mc-q">${esc(h.q)}</div>
+                  <div class="mc-ans">✅ Correct: ${esc(h.correctText||'—')}</div>
+                </div>`;
+              }).join('')
           }
-          if (+l.dataset.opt === +selected.value && !isCorrect) l.classList.add("wrong-opt");
+        </div>
+
+        <div class="section-box">
+          <h3>❌ All mistakes <span style="font-size:.78rem;font-weight:400;color:var(--muted)">(sorted by frequency, ${sortedWrong.length} total)</span></h3>
+          ${!sortedWrong.length
+            ? `<div class="empty"><div class="empty-icon">🎉</div><p>No mistakes recorded yet! Amazing!</p></div>`
+            : sortedWrong.map(qId=>{
+                const h=wrongHistory[qId];
+                const isRepeat=h.times>=2;
+                return `<div class="mistake-card">
+                  <div class="mc-header">
+                    <span class="mc-num">Q${h.num}</span>
+                    <span class="mc-badge${isRepeat?' repeat':''}">✗ ${h.times}×</span>
+                    <button class="mc-jump" onclick="(()=>{const e=document.getElementById('wrap-${qId}');if(e){const p=e.closest('.chapter-panel');if(p)window.switchViewGlobal('quiz-'+p.id.replace('panel-',''));setTimeout(()=>{e.scrollIntoView({behavior:'smooth',block:'center'});e.classList.add('review-spotlight');setTimeout(()=>e.classList.remove('review-spotlight'),3500);},130);}})()">Jump ↗</button>
+                  </div>
+                  <div class="mc-q">${esc(h.q)}</div>
+                  <div class="mc-ans">✅ ${esc(h.correctText||'—')}</div>
+                </div>`;
+              }).join('')
+          }
+        </div>`;
+    }
+
+    /* ══ PERFORMANCE PAGE ══ */
+    function renderPerf(){
+      const qStats={};
+      attemptLog.forEach(a=>{
+        if(!qStats[a.qId]) qStats[a.qId]={correct:0,total:0,q:a.qText,num:a.qNum};
+        qStats[a.qId].total++;if(a.ok)qStats[a.qId].correct++;
+      });
+
+      // Heatmap for all 80 MCQs
+      const ch=QUIZ_DATA.chapters[0];
+      const cells=(ch?.mcq||[]).map((item,i)=>{
+        const qId=`ch1-mcq-${i}`,s=qStats[qId];
+        let cls='unattempted',tip=`Q${i+1}: not attempted`;
+        if(s){
+          const p=s.correct/s.total;
+          cls=p===1?'h-correct':(p>=.5?'h-partial':'h-wrong');
+          tip=`Q${i+1}: ${s.correct}/${s.total} correct (${Math.round(p*100)}%)`;
+        }
+        return `<div class="hm-cell ${cls}" data-idx="${i}" title="${tip}">${i+1}<span class="hm-tip">${tip}</span></div>`;
+      }).join('');
+
+      // Accuracy trend — groups of 10 attempts
+      const buckets=[];
+      for(let i=0;i<attemptLog.length;i+=10){
+        const sl=attemptLog.slice(i,i+10);
+        const c=sl.filter(a=>a.ok).length;
+        buckets.push({label:`${i+1}–${i+sl.length}`,c,total:sl.length,pct:Math.round(c/sl.length*100)});
+      }
+
+      // Per-question accuracy bars (top 10 most attempted, lowest accuracy)
+      const worstQs=Object.entries(qStats)
+        .filter(([,s])=>s.total>=2)
+        .sort(([,a],[,b])=>(a.correct/a.total)-(b.correct/b.total))
+        .slice(0,10);
+
+      // Last 20 attempts
+      const last20=[...attemptLog].reverse().slice(0,20);
+
+      $perf.innerHTML=`
+        <h2 class="page-title">📈 Performance Analysis</h2>
+
+        <div class="perf-section">
+          <h3>🗺️ Question heatmap — all 80 MCQs</h3>
+          <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:.85rem;font-size:.74rem;font-weight:700;">
+            <span style="color:var(--correct)">🟢 Always correct</span>
+            <span style="color:var(--warn)">🟡 Sometimes wrong</span>
+            <span style="color:var(--wrong)">🔴 Mostly wrong</span>
+            <span style="color:var(--muted)">⬜ Not attempted</span>
+          </div>
+          <div class="heatmap" id="heatmap">${cells}</div>
+          <p style="font-size:.74rem;color:var(--muted);margin-top:.4rem">Click any cell to jump to that question</p>
+        </div>
+
+        ${worstQs.length?`
+        <div class="perf-section">
+          <h3>⚠️ Hardest questions for you <span style="font-size:.78rem;font-weight:400;color:var(--muted)">(lowest accuracy, ≥2 attempts)</span></h3>
+          <div class="bar-chart">
+            ${worstQs.map(([qId,s])=>{
+              const pct=Math.round(s.correct/s.total*100);
+              return `<div class="bar-row">
+                <div class="bar-label" style="font-size:.7rem">Q${s.num}</div>
+                <div class="bar-track" title="${s.q.slice(0,60)}…">
+                  <div class="bar-fill ${pct>=50?'correct':'wrong'}" style="width:${pct}%"></div>
+                </div>
+                <div class="bar-pct" style="color:${pct>=50?'var(--correct)':'var(--wrong)'}">${pct}%</div>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>`:''}
+
+        ${buckets.length?`
+        <div class="perf-section">
+          <h3>📊 Accuracy by attempt group</h3>
+          <div class="bar-chart">
+            ${buckets.map(b=>`
+              <div class="bar-row">
+                <div class="bar-label">${b.label}</div>
+                <div class="bar-track">
+                  <div class="bar-fill correct" style="width:${b.pct}%"></div>
+                </div>
+                <div class="bar-pct">${b.pct}%</div>
+              </div>`).join('')}
+          </div>
+          <p style="font-size:.74rem;color:var(--muted);margin-top:.65rem">Each group = 10 consecutive attempts. Upward trend = improving! 📈</p>
+        </div>`:''}
+
+        <div class="perf-section">
+          <h3>🕐 Recent attempts <span style="font-size:.78rem;font-weight:400;color:var(--muted)">(last 20)</span></h3>
+          ${!last20.length
+            ?`<div class="empty"><div class="empty-icon">📭</div><p>No attempts yet — start answering!</p></div>`
+            :`<div style="overflow-x:auto">
+              <table class="tl-table">
+                <thead><tr><th>Q#</th><th>Question</th><th>Result</th><th>Time</th></tr></thead>
+                <tbody>
+                  ${last20.map(a=>{
+                    const ago=Math.round((Date.now()-a.ts)/1000);
+                    const t=ago<60?ago+'s ago':(ago<3600?Math.round(ago/60)+'m ago':Math.round(ago/3600)+'h ago');
+                    return `<tr>
+                      <td style="font-weight:800;color:var(--muted)">Q${a.qNum||'?'}</td>
+                      <td style="max-width:280px"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc((a.qText||'').slice(0,75))}${(a.qText||'').length>75?'…':''}</div></td>
+                      <td><span class="tag ${a.ok?'correct':'wrong'}">${a.ok?'✓ Correct':'✗ Wrong'}</span></td>
+                      <td style="color:var(--muted);font-size:.75rem;white-space:nowrap">${t}</td>
+                    </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>`
+          }
+        </div>`;
+
+      // Heatmap cell click → jump to question
+      document.querySelectorAll('#heatmap .hm-cell').forEach((cell,i)=>{
+        cell.addEventListener('click',()=>{
+          switchView('quiz-1');
+          setTimeout(()=>{
+            const el=document.getElementById(`wrap-ch1-mcq-${i}`);
+            if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('review-spotlight');setTimeout(()=>el.classList.remove('review-spotlight'),2600);}
+          },150);
         });
-      } else {
-        isCorrect = selected.value === answer;
-        labels.forEach((l) => {
-          if (l.dataset.opt === answer) l.classList.add("correct-opt");
-          if (l.dataset.opt === selected.value && !isCorrect) l.classList.add("wrong-opt");
-        });
-      }
-
-      qEl.classList.add("graded");
-      qEl.dataset.gradedCorrect = isCorrect ? "1" : "0";
-
-      let memoryText = "";
-      if (isCorrect) {
-        qEl.classList.add("answered-correct");
-        fb.classList.add("show", "ok");
-        fb.textContent = "Correct — well done!";
-        if (submitBtn) submitBtn.textContent = "Submitted ✓";
-      } else {
-        qEl.classList.add("answered-wrong");
-        fb.classList.add("show", "bad");
-        let msg = "Incorrect.";
-        if (type === "mcq" && correctLabel) {
-          memoryText = correctLabel.replace(/^[A-Z]\.\s*/, "").trim();
-          msg += " See the highlighted answer below.";
-        } else if (type === "tf") {
-          memoryText = answer === "true" ? "True" : "False";
-          const fix = qEl.dataset.fix;
-          if (fix) memoryText += " — " + fix;
-          msg += " Correct: " + memoryText;
-        }
-        fb.textContent = msg;
-        if (submitBtn) submitBtn.textContent = "Submitted ✗";
-      }
-
-      playMemorizeFeedback(qEl, isCorrect, isCorrect ? null : memoryText);
-      updateStreak(isCorrect);
-
-      const chId = +qEl.closest(".chapter-panel").id.replace("panel-", "");
-      updateChapterScore(chId);
-      bumpScoreDisplay(chId);
-      scrollToNextUnanswered(qEl);
-      return isCorrect;
-    }
-
-    function scoreQuestions(questions) {
-      const list = Array.from(questions);
-      const total = list.length;
-      let graded = 0;
-      let correct = 0;
-      list.forEach((q) => {
-        if (!q.classList.contains("graded")) return;
-        graded++;
-        if (q.dataset.gradedCorrect === "1") correct++;
       });
-      const pctCorrect = graded ? Math.round((correct / graded) * 100) : null;
-      return { total, graded, correct, pctCorrect };
     }
 
-    function formatSectionScore(elId, stats) {
-      const el = document.getElementById(elId);
-      if (!el) return;
-      const pct = stats.pctCorrect !== null ? stats.pctCorrect + "%" : "—";
-      el.innerHTML = `<strong>${pct}</strong> · ${stats.graded} / ${stats.total} submitted`;
+    /* ══ STICKY OFFSETS ══ */
+    function updateOffsets(){
+      const h=document.querySelector('header')?.getBoundingClientRect().height||0;
+      const t=document.querySelector('.tabs-wrap')?.getBoundingClientRect().height||0;
+      document.documentElement.style.setProperty('--sticky-header',h+'px');
+      document.documentElement.style.setProperty('--sticky-tabs',t+'px');
     }
+    let rsz;window.addEventListener('resize',()=>{clearTimeout(rsz);rsz=setTimeout(updateOffsets,100);});
+    window.addEventListener('orientationchange',()=>setTimeout(updateOffsets,150));
 
-    function updateChapterScore(chId) {
-      const panel = document.getElementById(`panel-${chId}`);
-      const mcqSection = panel.querySelector(".mcq-section");
-      const fillSection = panel.querySelector(".fill-section");
-      const shortSection = panel.querySelector(".short-section");
-      const mcqStats = scoreQuestions(mcqSection?.querySelectorAll(".question") || []);
-      const fillStats = scoreQuestions(fillSection?.querySelectorAll(".question") || []);
-      const shortStats = scoreQuestions(shortSection?.querySelectorAll(".question") || []);
-
-      const scorableTotal = mcqStats.total + fillStats.total;
-      const scorableGraded = mcqStats.graded + fillStats.graded;
-      const scorableCorrect = mcqStats.correct + fillStats.correct;
-      const allTotal = scorableTotal + shortStats.total;
-      const allSubmitted = scorableGraded + shortStats.graded;
-
-      formatSectionScore(`score-mcq-${chId}`, mcqStats);
-      const fillScoreEl = document.getElementById(`score-fill-${chId}`);
-      if (fillScoreEl) formatSectionScore(`score-fill-${chId}`, fillStats);
-      const shortScoreEl = document.getElementById(`score-short-${chId}`);
-      if (shortScoreEl) {
-        const pct = shortStats.graded ? "✓" : "—";
-        shortScoreEl.innerHTML = `<strong>${pct}</strong> · ${shortStats.graded} / ${shortStats.total} reviewed`;
-      }
-
-      const pctSubmitted = allTotal ? Math.round((allSubmitted / allTotal) * 100) : 0;
-      const pctCorrect = scorableGraded ? Math.round((scorableCorrect / scorableGraded) * 100) : 0;
-
-      document.getElementById(`score-pct-${chId}`).textContent =
-        scorableGraded ? pctCorrect + "%" : "—";
-      document.getElementById(`score-detail-${chId}`).textContent = scorableGraded
-        ? `${scorableCorrect}/${scorableGraded} correct (MCQ+Fill) · Short reviewed: ${shortStats.graded}/${shortStats.total}`
-        : "MCQ + Fill are scored. Short answers show model solutions for study.";
-      document.getElementById(`score-bar-${chId}`).style.width =
-        scorableGraded ? pctCorrect + "%" : "0%";
-      document.getElementById(`score-progress-${chId}`).textContent =
-        `${allSubmitted} / ${allTotal} submitted (${pctSubmitted}% of chapter)`;
-    }
-
-    function bumpScoreDisplay(chId) {
-      const el = document.getElementById(`score-pct-${chId}`);
-      if (!el || prefersReducedMotion()) return;
-      el.classList.remove("bump");
-      void el.offsetWidth;
-      el.classList.add("bump");
-    }
-
-    function gradeSection(chId, sectionType) {
-      const panel = document.getElementById(`panel-${chId}`);
-      const section = panel.querySelector(`.${sectionType}-section`);
-      if (!section) return;
-      let submitted = 0;
-      section.querySelectorAll(".question").forEach((qEl) => {
-        const type = qEl.dataset.type;
-        if (type === "fill" && !qEl.querySelector(".fill-input")?.value?.trim()) return;
-        if (type === "short" && !qEl.querySelector(".short-textarea")?.value?.trim()) return;
-        if ((type === "mcq" || type === "tf") && !qEl.querySelector('input[type="radio"]:checked')) return;
-        gradeQuestion(qEl);
-        submitted++;
-      });
-      updateChapterScore(chId);
-      if (!submitted) {
-        alert("Select at least one answer in this section first.");
-      }
-    }
-
-    function resetSection(chId, sectionType) {
-      const panel = document.getElementById(`panel-${chId}`);
-      const section = panel.querySelector(`.${sectionType}-section`);
-      if (!section) return;
-      section.querySelectorAll('input[type="radio"]').forEach((i) => (i.checked = false));
-      section.querySelectorAll(".fill-input").forEach((i) => (i.value = ""));
-      section.querySelectorAll(".short-textarea").forEach((i) => (i.value = ""));
-      section.querySelectorAll(".question").forEach((q) => {
-        q.classList.remove("answered-correct", "answered-wrong", "unanswered", "graded");
-        delete q.dataset.gradedCorrect;
-        delete q.dataset.reviewed;
-        clearMemAnimations(q);
-        q.querySelector(".model-answer")?.remove();
-        q.querySelectorAll(".options label").forEach((l) =>
-          l.classList.remove("correct-opt", "wrong-opt", "memorize-pulse")
-        );
-        const fb = q.querySelector(".feedback");
-        if (fb) {
-          fb.classList.remove("show", "ok", "bad");
-          fb.textContent = "";
-        }
-        const submitBtn = q.querySelector(".btn-submit");
-        if (submitBtn) {
-          submitBtn.textContent =
-            q.dataset.type === "short" ? "Submit & show answer" : "Submit";
-        }
-      });
-      updateChapterScore(chId);
-    }
-
-    function gradeChapter(chId, scrollToScore) {
-      const panel = document.getElementById(`panel-${chId}`);
-      const questions = panel.querySelectorAll(".question");
-      let submitted = 0;
-
-      questions.forEach((qEl) => {
-        const type = qEl.dataset.type;
-        if (type === "fill" && !qEl.querySelector(".fill-input")?.value?.trim()) return;
-        if (type === "short" && !qEl.querySelector(".short-textarea")?.value?.trim()) return;
-        if ((type === "mcq" || type === "tf") && !qEl.querySelector('input[type="radio"]:checked')) return;
-        gradeQuestion(qEl);
-        submitted++;
-      });
-
-      updateChapterScore(chId);
-      if (scrollToScore !== false) {
-        document.getElementById(`score-${chId}`).scrollIntoView({ behavior: "smooth", block: "nearest" });
-      }
-      if (!submitted) {
-        alert("Select at least one answer before using Submit all answered.");
-      }
-    }
-
-    function resetChapter(chId) {
-      const panel = document.getElementById(`panel-${chId}`);
-      panel.querySelectorAll('input[type="radio"]').forEach((i) => (i.checked = false));
-      panel.querySelectorAll(".fill-input").forEach((i) => (i.value = ""));
-      panel.querySelectorAll(".short-textarea").forEach((i) => (i.value = ""));
-      streak = 0;
-      updateStreak(false);
-      panel.querySelectorAll(".question").forEach((q) => {
-        q.classList.remove("answered-correct", "answered-wrong", "unanswered", "graded");
-        delete q.dataset.gradedCorrect;
-        delete q.dataset.reviewed;
-        clearMemAnimations(q);
-        q.querySelector(".model-answer")?.remove();
-        q.querySelectorAll(".options label").forEach((l) =>
-          l.classList.remove("correct-opt", "wrong-opt", "memorize-pulse")
-        );
-        const fb = q.querySelector(".feedback");
-        if (fb) {
-          fb.classList.remove("show", "ok", "bad");
-          fb.textContent = "";
-        }
-        const submitBtn = q.querySelector(".btn-submit");
-        if (submitBtn) {
-          submitBtn.textContent =
-            q.dataset.type === "short" ? "Submit & show answer" : "Submit";
-        }
-      });
-      updateChapterScore(chId);
-    }
-
-    function updateStickyOffsets() {
-      const header = document.querySelector("header");
-      const tabsWrap = document.querySelector(".tabs-wrap");
-      if (header) {
-        document.documentElement.style.setProperty(
-          "--sticky-header",
-          header.getBoundingClientRect().height + "px"
-        );
-      }
-      if (tabsWrap) {
-        document.documentElement.style.setProperty(
-          "--sticky-tabs",
-          tabsWrap.getBoundingClientRect().height + "px"
-        );
-      }
-    }
-
-    let resizeTimer;
-    window.addEventListener("resize", () => {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(updateStickyOffsets, 100);
-    });
-    window.addEventListener("orientationchange", () => {
-      setTimeout(updateStickyOffsets, 150);
-    });
-
+    /* ══ INIT ══ */
     buildUI();
-    QUIZ_DATA.chapters.forEach((ch) => updateChapterScore(ch.id));
-    requestAnimationFrame(() => {
-      updateStickyOffsets();
-      setTimeout(updateStickyOffsets, 100);
-    });
+    QUIZ_DATA.chapters.forEach(ch=>updateScore(ch.id));
+    requestAnimationFrame(()=>{updateOffsets();setTimeout(updateOffsets,100);});
+  })();
   </script>
 </body>
 </html>
